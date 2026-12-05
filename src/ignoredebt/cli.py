@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 from datetime import UTC, datetime
 from enum import StrEnum
 from pathlib import Path
@@ -72,3 +74,38 @@ def check(
         typer.echo(render_terminal(result))
 
     raise typer.Exit(code=result.exit_code)
+
+
+@app.command()
+def produce(
+    report: Annotated[Path, typer.Option("--report", help="Path to Trivy JSON report")],
+    image_digest: Annotated[str, typer.Option("--image-digest", help="Immutable image sha256")],
+    output: Annotated[Path, typer.Option("--output", help="Output *.evidence.json path")],
+    platform: Annotated[str, typer.Option("--platform", help="Target platform")] = "linux/amd64",
+    scanner_version: Annotated[
+        str, typer.Option("--scanner-version", help="Trivy version string")
+    ] = "trivy",
+    db_digest: Annotated[
+        str, typer.Option("--db-digest", help="Vulnerability DB digest")
+    ] = "sha256:" + "0" * 64,
+) -> None:
+    """Generate a producer *.evidence.json file for a Trivy JSON report."""
+    if not report.is_file():
+        typer.echo(f"Error: report not found: {report}", err=True)
+        raise typer.Exit(code=2)
+
+    report_digest = f"sha256:{hashlib.sha256(report.read_bytes()).hexdigest()}"
+    payload = {
+        "image_digest": image_digest,
+        "platform": platform,
+        "report_digest": report_digest,
+        "completed_at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "status": "success",
+        "scanner_version": scanner_version,
+        "report_format": "json",
+        "db_digest": db_digest,
+        "filtered_or_suppressed": False,
+    }
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    typer.echo(f"Wrote evidence to {output}")
