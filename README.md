@@ -59,19 +59,13 @@ UNMATCHED_IN_SCOPE is limited to the declared targets and supplied evidence. It 
 
 ## How it is intended to work
 
-Ignore rules + expected target manifest + scan reports + producer metadata
-    |
-    v
-Validate formats and bind reports to artifact identities
-    |
-    v
-Check required coverage, freshness, and scan settings
-    |
-    v
-Match supported rules against findings in their declared scope
-    |
-    v
-Emit explainable terminal / JSON / Markdown verdicts
+```mermaid
+flowchart TD
+    A["Ignore rules (.trivyignore.yaml)<br/>+ Target manifest (targets.yaml)<br/>+ Scan reports & producer metadata"] --> B["Validate formats & bind reports<br/>to artifact identities"]
+    B --> C["Check required coverage,<br/>freshness & scan settings"]
+    C --> D["Match supported rules against<br/>findings in declared scope"]
+    D --> E["Emit explainable verdicts<br/>(Terminal / JSON / Markdown)"]
+```
 
 The proposed implementation separates parsing, evidence validation, matching, and reporting. Renderers consume decisions; they do not implement independent matching logic.
 
