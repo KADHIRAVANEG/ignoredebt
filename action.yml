@@ -1,0 +1,30 @@
+name: "IgnoreDebt"
+description: "Review Trivy vulnerability ignore rules against declared scan evidence."
+inputs:
+  ignore:
+    description: "Path to .trivyignore.yaml"
+    required: true
+  manifest:
+    description: "Path to targets.yaml"
+    required: true
+  format:
+    description: "Output format (terminal, json, markdown)"
+    required: false
+    default: "markdown"
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+    - name: Install IgnoreDebt
+      shell: bash
+      run: pip install --no-cache-dir "${{ github.action_path }}"
+    - name: Run IgnoreDebt check
+      shell: bash
+      run: |
+        ignoredebt check \
+          --ignore "${{ inputs.ignore }}" \
+          --manifest "${{ inputs.manifest }}" \
+          --format "${{ inputs.format }}"
