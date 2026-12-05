@@ -1,0 +1,11 @@
+{
+  "image_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+  "platform": "linux/amd64",
+  "report_digest": "sha256:9eba1ed48fdb3e261be633b6ce27006747121ca0442e7ad1614126c9517a74d9",
+  "completed_at": "2026-12-05T12:00:00Z",
+  "status": "success",
+  "scanner_version": "trivy 0.58.0",
+  "report_format": "json",
+  "db_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "filtered_or_suppressed": false
+}

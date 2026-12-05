@@ -1,0 +1,29 @@
+name: Review Trivy Exceptions
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+jobs:
+  ignoredebt-review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install IgnoreDebt
+        run: pipx install ignoredebt
+
+      - name: Generate evidence metadata for exported scans
+        run: |
+          ignoredebt produce \
+            --report scans/web.json \
+            --image-digest "sha256:1111111111111111111111111111111111111111111111111111111111111111" \
+            --output scans/web.evidence.json
+
+      - name: Run IgnoreDebt review
+        run: |
+          ignoredebt check \
+            --ignore .trivyignore.yaml \
+            --manifest targets.yaml \
+            --format markdown >> "$GITHUB_STEP_SUMMARY"

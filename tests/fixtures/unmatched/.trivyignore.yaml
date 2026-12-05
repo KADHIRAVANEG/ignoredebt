@@ -1,0 +1,3 @@
+vulnerabilities:
+  - id: DEMO-FINDING-B
+    statement: "Patched in all targets"
