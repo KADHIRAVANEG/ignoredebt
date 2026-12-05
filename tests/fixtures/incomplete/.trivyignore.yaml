@@ -1,0 +1,3 @@
+vulnerabilities:
+  - id: DEMO-FINDING-B
+    statement: "Cannot be evaluated if worker scan is missing"

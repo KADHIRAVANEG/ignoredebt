@@ -1,0 +1,8 @@
+schema_version: 1
+policy:
+  max_scan_age_hours: 24
+targets:
+  - name: web-linux-amd64
+    image_digest: "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+    report: scans/web.json
+    metadata: scans/web.evidence.json
