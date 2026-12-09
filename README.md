@@ -52,7 +52,7 @@ Add `--format json` or `--format markdown`. JSON includes schema version 1, sour
 - `.trivyignore.yaml`: the `vulnerabilities` section with nonempty string `id` and optional `statement`.
 - Trivy JSON `SchemaVersion: 2`; legacy synthetic profile `trivy 0.58.0` and controlled real producer `trivy 0.77.0`.
 - Empty/null `Results` and `Vulnerabilities` collections are accepted when explicitly present; malformed records are errors, not silently discarded.
-- `purls`, `paths`, `expired_at`, other sections, and unknown rule fields are **UNSUPPORTED**. These need tested semantics before expansion.
+- `purls` and `paths` are supported within the [documented scope profile](docs/SCOPES.md). `expired_at`, other sections, and unknown rule fields remain **UNSUPPORTED**.
 - Required targets, immutable image digests, report hashes, successful producer status, timezone-aware scan timestamps, database digest, and an explicit unfiltered producer assertion.
 - All valid targets must use the same scanner/database context.
 - Relative manifest paths must stay inside the manifest directory, including resolved symlinks. Duplicate target names/report paths/metadata paths and unknown manifest policy fields are rejected.
@@ -162,7 +162,8 @@ Use feature branches based on `develop`, following [TODO.md](TODO.md). Keep new 
 
 - [ ] Complete independent real-project trials beyond the public scanner regression cases.
 - [x] Add a controlled producer with explicit settings and report/manifest platform binding.
-- [ ] Expand scope matching only with tests against Trivy semantics.
+- [x] Add bounded PURL/path matching with captured Trivy 0.77.0 oracle tests.
+- [ ] Extend advanced glob syntax and additional PURL types only with oracle tests.
 - [ ] Add authenticated producer provenance if required by users.
 - [ ] Complete an independent maintainer trial.
 - [ ] Verify package-name availability and release artifacts before publishing.

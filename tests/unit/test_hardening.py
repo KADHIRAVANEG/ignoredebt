@@ -78,12 +78,12 @@ def test_no_targets_never_means_unmatched() -> None:
     assert result.decisions[0].verdict == Verdict.INCOMPLETE
 
 
-def test_true_source_lines_and_unsupported_scope(tmp_path: Path) -> None:
+def test_true_source_lines_and_empty_purl_scope(tmp_path: Path) -> None:
     path = tmp_path / ".trivyignore.yaml"
     path.write_text("# comment\n\nvulnerabilities:\n  - id: DEMO\n    purls: []\n")
     rule = parse_ignore_file(path)[0]
     assert rule.location.line == 4
-    assert not rule.is_supported
+    assert rule.is_supported
 
 
 @pytest.mark.parametrize(

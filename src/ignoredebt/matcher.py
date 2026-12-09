@@ -10,14 +10,20 @@ from ignoredebt.models import (
     TargetCoverage,
     Verdict,
 )
+from ignoredebt.scopes import ScopeError, path_matches, purl_matches
 
 
 def _rule_matches_finding(rule: IgnoreRule, finding: Finding) -> bool:
     if finding.vulnerability_id != rule.id:
         return False
-    if rule.purls:
-        return finding.pkg_purl in rule.purls
-    return True
+    path_ok = not rule.paths or any(
+        path_matches(pattern, path)
+        for pattern in rule.paths
+        for path in (finding.artifact_target or "", finding.pkg_path or "")
+    )
+    if not path_ok:
+        return False
+    return not rule.purls or any(purl_matches(pattern, finding.pkg_purl) for pattern in rule.purls)
 
 
 def evaluate_rules(
@@ -57,9 +63,15 @@ def evaluate_rules(
             )
             continue
 
-        matched_targets = tuple(
-            dict.fromkeys(f.target_name for f in all_findings if _rule_matches_finding(rule, f))
-        )
+        matched: list[str] = []
+        unresolved = False
+        for finding in all_findings:
+            try:
+                if _rule_matches_finding(rule, finding):
+                    matched.append(finding.target_name)
+            except ScopeError:
+                unresolved = True
+        matched_targets = tuple(dict.fromkeys(matched))
 
         if matched_targets:
             decisions.append(
@@ -69,12 +81,13 @@ def evaluate_rules(
                     matched_targets=matched_targets,
                 )
             )
-        elif not coverage_complete:
+        elif not coverage_complete or unresolved:
             decisions.append(
                 RuleDecision(
                     rule=rule,
                     verdict=Verdict.INCOMPLETE,
-                    reasons=tuple(all_issues),
+                    reasons=tuple(all_issues)
+                    + (("Unresolved finding scope metadata",) if unresolved else ()),
                 )
             )
         else:

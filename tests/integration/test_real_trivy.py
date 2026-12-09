@@ -114,3 +114,43 @@ def test_real_reports_expire_with_actual_review_clock() -> None:
     )
     assert result.exit_code == 2
     assert json.loads(result.stdout)["review_candidates"] == 0
+
+
+def test_scoped_rules_match_real_package_identity_and_target(tmp_path: Path) -> None:
+    from ignoredebt.coverage import evaluate_coverage
+    from ignoredebt.matcher import evaluate_rules
+    from ignoredebt.parsers.ignore_yaml import parse_ignore_file
+    from ignoredebt.parsers.manifest import parse_manifest
+
+    report = load_json(REAL / "old/report.json")
+    row = next(
+        r
+        for r in report["Results"]
+        if any(
+            v["VulnerabilityID"] == CAPTURE["selected_finding"]
+            for v in r.get("Vulnerabilities") or []
+        )
+    )
+    vuln = next(
+        v for v in row["Vulnerabilities"] if v["VulnerabilityID"] == CAPTURE["selected_finding"]
+    )
+    purl = vuln["PkgIdentifier"]["PURL"]
+    path = tmp_path / "ignore.yaml"
+    path.write_text(
+        json.dumps(
+            {
+                "vulnerabilities": [
+                    {"id": CAPTURE["selected_finding"], "purls": [purl], "paths": [row["Target"]]},
+                    {"id": CAPTURE["selected_finding"], "purls": [purl], "paths": ["elsewhere/**"]},
+                ]
+            }
+        )
+    )
+    result = evaluate_rules(
+        parse_ignore_file(path),
+        evaluate_coverage(
+            parse_manifest(REAL / "targets.yaml"), datetime.fromisoformat(CAPTURE["clock"])
+        ),
+    )
+    assert [d.verdict.value for d in result.decisions] == ["STILL_MATCHED", "UNMATCHED_IN_SCOPE"]
+    assert result.is_complete and result.review_candidates == 1

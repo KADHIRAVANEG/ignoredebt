@@ -6,9 +6,10 @@ from pathlib import Path
 
 from ignoredebt.inputs import InputError, load_yaml
 from ignoredebt.models import IgnoreRule, SourceLocation
+from ignoredebt.scopes import ScopeError, parse_purl, validate_path_pattern
 
 _SUPPORTED_TOP_KEYS = {"vulnerabilities"}
-_SUPPORTED_VULN_KEYS = {"id", "statement", "expired_at", "purls"}
+_SUPPORTED_VULN_KEYS = {"id", "statement", "expired_at", "purls", "paths"}
 _MAX_BYTES = 2 * 1024 * 1024  # 2 MiB safety limit
 
 
@@ -55,17 +56,26 @@ def parse_ignore_file(path: Path) -> list[IgnoreRule]:
             if key not in _SUPPORTED_VULN_KEYS:
                 reasons.append(f"unsupported rule field: {key}")
 
-        purls_raw = entry.get("purls", ())
-        if not isinstance(purls_raw, (list, tuple)) or not all(
-            isinstance(p, str) for p in purls_raw
-        ):
-            reasons.append("invalid purls field")
-            purls: tuple[str, ...] = ()
-        else:
-            purls = tuple(purls_raw)
+        scopes: dict[str, tuple[str, ...]] = {}
+        for field, validator in (("purls", parse_purl), ("paths", validate_path_pattern)):
+            values = entry.get(field, [])
+            if values is None:
+                values = []
+            if (
+                not isinstance(values, list)
+                or len(values) > 64
+                or not all(isinstance(value, str) for value in values)
+            ):
+                reasons.append(f"invalid {field} field")
+                scopes[field] = ()
+                continue
+            try:
+                for value in values:
+                    validator(value)
+            except ScopeError:
+                reasons.append(f"unsupported or invalid {field} scope")
+            scopes[field] = tuple(values)
 
-        if "purls" in entry:
-            reasons.append("purl scope is not supported by this prototype")
         if "expired_at" in entry:
             reasons.append("expiry semantics are not supported by this prototype")
         statement = entry.get("statement")
@@ -76,7 +86,8 @@ def parse_ignore_file(path: Path) -> list[IgnoreRule]:
                 location=SourceLocation(file=path.name, line=rule_lines[idx - 1]),
                 statement=str(statement) if statement is not None else None,
                 expired_at=str(expired_at) if expired_at is not None else None,
-                purls=purls,
+                purls=scopes["purls"],
+                paths=scopes["paths"],
                 unsupported_reasons=tuple(reasons),
             )
         )

@@ -1,0 +1,726 @@
+{
+  "trivy_version": "0.77.0",
+  "command": "trivy convert --format json --ignorefile ignore.yaml report.json",
+  "cases": [
+    {
+      "name": "id-only",
+      "rule": {
+        "id": "CVE-2022-48174"
+      },
+      "finding": {
+        "vulnerability_id": "CVE-2022-48174",
+        "target_name": "web",
+        "pkg_purl": "pkg:npm/foo@1.2.3?arch=amd64&distro=test",
+        "artifact_target": "app/package-lock.json",
+        "pkg_path": "node_modules/foo/package.json"
+      },
+      "trivy_match": true
+    },
+    {
+      "name": "empty-lists",
+      "rule": {
+        "id": "CVE-2022-48174",
+        "purls": [],
+        "paths": []
+      },
+      "finding": {
+        "vulnerability_id": "CVE-2022-48174",
+        "target_name": "web",
+        "pkg_purl": "pkg:npm/foo@1.2.3?arch=amd64&distro=test",
+        "artifact_target": "app/package-lock.json",
+        "pkg_path": "node_modules/foo/package.json"
+      },
+      "trivy_match": true
+    },
+    {
+      "name": "null-lists",
+      "rule": {
+        "id": "CVE-2022-48174",
+        "purls": null,
+        "paths": null
+      },
+      "finding": {
+        "vulnerability_id": "CVE-2022-48174",
+        "target_name": "web",
+        "pkg_purl": "pkg:npm/foo@1.2.3?arch=amd64&distro=test",
+        "artifact_target": "app/package-lock.json",
+        "pkg_path": "node_modules/foo/package.json"
+      },
+      "trivy_match": true
+    },
+    {
+      "name": "versionless",
+      "rule": {
+        "id": "CVE-2022-48174",
+        "purls": [
+          "pkg:npm/foo"
+        ]
+      },
+      "finding": {
+        "vulnerability_id": "CVE-2022-48174",
+        "target_name": "web",
+        "pkg_purl": "pkg:npm/foo@1.2.3?arch=amd64&distro=test",
+        "artifact_target": "app/package-lock.json",
+        "pkg_path": "node_modules/foo/package.json"
+      },
+      "trivy_match": true
+    },
+    {
+      "name": "exact-version",
+      "rule": {
+        "id": "CVE-2022-48174",
+        "purls": [
+          "pkg:npm/foo@1.2.3"
+        ]
+      },
+      "finding": {
+        "vulnerability_id": "CVE-2022-48174",
+        "target_name": "web",
+        "pkg_purl": "pkg:npm/foo@1.2.3?arch=amd64&distro=test",
+        "artifact_target": "app/package-lock.json",
+        "pkg_path": "node_modules/foo/package.json"
+      },
+      "trivy_match": true
+    },
+    {
+      "name": "wrong-version",
+      "rule": {
+        "id": "CVE-2022-48174",
+        "purls": [
+          "pkg:npm/foo@9"
+        ]
+      },
+      "finding": {
+        "vulnerability_id": "CVE-2022-48174",
+        "target_name": "web",
+        "pkg_purl": "pkg:npm/foo@1.2.3?arch=amd64&distro=test",
+        "artifact_target": "app/package-lock.json",
+        "pkg_path": "node_modules/foo/package.json"
+      },
+      "trivy_match": false
+    },
+    {
+      "name": "wrong-name",
+      "rule": {
+        "id": "CVE-2022-48174",
+        "purls": [
+          "pkg:npm/bar"
+        ]
+      },
+      "finding": {
+        "vulnerability_id": "CVE-2022-48174",
+        "target_name": "web",
+        "pkg_purl": "pkg:npm/foo@1.2.3?arch=amd64&distro=test",
+        "artifact_target": "app/package-lock.json",
+        "pkg_path": "node_modules/foo/package.json"
+      },
+      "trivy_match": false
+    },
+    {
+      "name": "wrong-type",
+      "rule": {
+        "id": "CVE-2022-48174",
+        "purls": [
+          "pkg:generic/foo"
+        ]
+      },
+      "finding": {
+        "vulnerability_id": "CVE-2022-48174",
+        "target_name": "web",
+        "pkg_purl": "pkg:npm/foo@1.2.3?arch=amd64&distro=test",
+        "artifact_target": "app/package-lock.json",
+        "pkg_path": "node_modules/foo/package.json"
+      },
+      "trivy_match": false
+    },
+    {
+      "name": "wrong-namespace",
+      "rule": {
+        "id": "CVE-2022-48174",
+        "purls": [
+          "pkg:npm/acme/foo"
+        ]
+      },
+      "finding": {
+        "vulnerability_id": "CVE-2022-48174",
+        "target_name": "web",
+        "pkg_purl": "pkg:npm/foo@1.2.3?arch=amd64&distro=test",
+        "artifact_target": "app/package-lock.json",
+        "pkg_path": "node_modules/foo/package.json"
+      },
+      "trivy_match": false
+    },
+    {
+      "name": "qualifier-subset",
+      "rule": {
+        "id": "CVE-2022-48174",
+        "purls": [
+          "pkg:npm/foo?arch=amd64"
+        ]
+      },
+      "finding": {
+        "vulnerability_id": "CVE-2022-48174",
+        "target_name": "web",
+        "pkg_purl": "pkg:npm/foo@1.2.3?arch=amd64&distro=test",
+        "artifact_target": "app/package-lock.json",
+        "pkg_path": "node_modules/foo/package.json"
+      },
+      "trivy_match": true
+    },
+    {
+      "name": "extra-constraint",
+      "rule": {
+        "id": "CVE-2022-48174",
+        "purls": [
+          "pkg:npm/foo?arch=amd64&missing=yes"
+        ]
+      },
+      "finding": {
+        "vulnerability_id": "CVE-2022-48174",
+        "target_name": "web",
+        "pkg_purl": "pkg:npm/foo@1.2.3?arch=amd64&distro=test",
+        "artifact_target": "app/package-lock.json",
+        "pkg_path": "node_modules/foo/package.json"
+      },
+      "trivy_match": false
+    },
+    {
+      "name": "wrong-qualifier",
+      "rule": {
+        "id": "CVE-2022-48174",
+        "purls": [
+          "pkg:npm/foo?arch=arm64"
+        ]
+      },
+      "finding": {
+        "vulnerability_id": "CVE-2022-48174",
+        "target_name": "web",
+        "pkg_purl": "pkg:npm/foo@1.2.3?arch=amd64&distro=test",
+        "artifact_target": "app/package-lock.json",
+        "pkg_path": "node_modules/foo/package.json"
+      },
+      "trivy_match": false
+    },
+    {
+      "name": "qualifier-order",
+      "rule": {
+        "id": "CVE-2022-48174",
+        "purls": [
+          "pkg:npm/foo?distro=test&arch=amd64"
+        ]
+      },
+      "finding": {
+        "vulnerability_id": "CVE-2022-48174",
+        "target_name": "web",
+        "pkg_purl": "pkg:npm/foo@1.2.3?arch=amd64&distro=test",
+        "artifact_target": "app/package-lock.json",
+        "pkg_path": "node_modules/foo/package.json"
+      },
+      "trivy_match": true
+    },
+    {
+      "name": "purl-alternatives",
+      "rule": {
+        "id": "CVE-2022-48174",
+        "purls": [
+          "pkg:npm/bar",
+          "pkg:npm/foo"
+        ]
+      },
+      "finding": {
+        "vulnerability_id": "CVE-2022-48174",
+        "target_name": "web",
+        "pkg_purl": "pkg:npm/foo@1.2.3?arch=amd64&distro=test",
+        "artifact_target": "app/package-lock.json",
+        "pkg_path": "node_modules/foo/package.json"
+      },
+      "trivy_match": true
+    },
+    {
+      "name": "nil-purl-matches",
+      "rule": {
+        "id": "CVE-2022-48174",
+        "purls": [
+          "pkg:npm/bar"
+        ]
+      },
+      "finding": {
+        "vulnerability_id": "CVE-2022-48174",
+        "target_name": "web",
+        "pkg_purl": null,
+        "artifact_target": "app/package-lock.json",
+        "pkg_path": "node_modules/foo/package.json"
+      },
+      "trivy_match": true
+    },
+    {
+      "name": "encoded-namespace",
+      "rule": {
+        "id": "CVE-2022-48174",
+        "purls": [
+          "pkg:npm/%40acme/foo"
+        ]
+      },
+      "finding": {
+        "vulnerability_id": "CVE-2022-48174",
+        "target_name": "web",
+        "pkg_purl": "pkg:npm/%40acme/foo@2",
+        "artifact_target": "app/package-lock.json",
+        "pkg_path": "node_modules/foo/package.json"
+      },
+      "trivy_match": true
+    },
+    {
+      "name": "pypi-underscore-case",
+      "rule": {
+        "id": "CVE-2022-48174",
+        "purls": [
+          "pkg:pypi/My_Package"
+        ]
+      },
+      "finding": {
+        "vulnerability_id": "CVE-2022-48174",
+        "target_name": "web",
+        "pkg_purl": "pkg:pypi/my-package@1",
+        "artifact_target": "app/package-lock.json",
+        "pkg_path": "node_modules/foo/package.json"
+      },
+      "trivy_match": true
+    },
+    {
+      "name": "pypi-dot-distinct",
+      "rule": {
+        "id": "CVE-2022-48174",
+        "purls": [
+          "pkg:pypi/my.package"
+        ]
+      },
+      "finding": {
+        "vulnerability_id": "CVE-2022-48174",
+        "target_name": "web",
+        "pkg_purl": "pkg:pypi/my-package@1",
+        "artifact_target": "app/package-lock.json",
+        "pkg_path": "node_modules/foo/package.json"
+      },
+      "trivy_match": false
+    },
+    {
+      "name": "apk-lowercase",
+      "rule": {
+        "id": "CVE-2022-48174",
+        "purls": [
+          "pkg:apk/ALPINE/BUSYBOX"
+        ]
+      },
+      "finding": {
+        "vulnerability_id": "CVE-2022-48174",
+        "target_name": "web",
+        "pkg_purl": "pkg:apk/alpine/busybox@1",
+        "artifact_target": "app/package-lock.json",
+        "pkg_path": "node_modules/foo/package.json"
+      },
+      "trivy_match": true
+    },
+    {
+      "name": "maven-case-sensitive",
+      "rule": {
+        "id": "CVE-2022-48174",
+        "purls": [
+          "pkg:maven/org.Acme/Foo"
+        ]
+      },
+      "finding": {
+        "vulnerability_id": "CVE-2022-48174",
+        "target_name": "web",
+        "pkg_purl": "pkg:maven/org.acme/foo@1",
+        "artifact_target": "app/package-lock.json",
+        "pkg_path": "node_modules/foo/package.json"
+      },
+      "trivy_match": false
+    },
+    {
+      "name": "version-plus-literal",
+      "rule": {
+        "id": "CVE-2022-48174",
+        "purls": [
+          "pkg:generic/foo@1+build"
+        ]
+      },
+      "finding": {
+        "vulnerability_id": "CVE-2022-48174",
+        "target_name": "web",
+        "pkg_purl": "pkg:generic/foo@1%2Bbuild",
+        "artifact_target": "app/package-lock.json",
+        "pkg_path": "node_modules/foo/package.json"
+      },
+      "trivy_match": true
+    },
+    {
+      "name": "subpath",
+      "rule": {
+        "id": "CVE-2022-48174",
+        "purls": [
+          "pkg:generic/foo#src/main"
+        ]
+      },
+      "finding": {
+        "vulnerability_id": "CVE-2022-48174",
+        "target_name": "web",
+        "pkg_purl": "pkg:generic/foo@1#src/main",
+        "artifact_target": "app/package-lock.json",
+        "pkg_path": "node_modules/foo/package.json"
+      },
+      "trivy_match": true
+    },
+    {
+      "name": "wrong-subpath",
+      "rule": {
+        "id": "CVE-2022-48174",
+        "purls": [
+          "pkg:generic/foo#src/other"
+        ]
+      },
+      "finding": {
+        "vulnerability_id": "CVE-2022-48174",
+        "target_name": "web",
+        "pkg_purl": "pkg:generic/foo@1#src/main",
+        "artifact_target": "app/package-lock.json",
+        "pkg_path": "node_modules/foo/package.json"
+      },
+      "trivy_match": false
+    },
+    {
+      "name": "target-path",
+      "rule": {
+        "id": "CVE-2022-48174",
+        "paths": [
+          "app/package-lock.json"
+        ]
+      },
+      "finding": {
+        "vulnerability_id": "CVE-2022-48174",
+        "target_name": "web",
+        "pkg_purl": "pkg:npm/foo@1.2.3?arch=amd64&distro=test",
+        "artifact_target": "app/package-lock.json",
+        "pkg_path": "node_modules/foo/package.json"
+      },
+      "trivy_match": true
+    },
+    {
+      "name": "package-path",
+      "rule": {
+        "id": "CVE-2022-48174",
+        "paths": [
+          "node_modules/foo/package.json"
+        ]
+      },
+      "finding": {
+        "vulnerability_id": "CVE-2022-48174",
+        "target_name": "web",
+        "pkg_purl": "pkg:npm/foo@1.2.3?arch=amd64&distro=test",
+        "artifact_target": "app/package-lock.json",
+        "pkg_path": "node_modules/foo/package.json"
+      },
+      "trivy_match": true
+    },
+    {
+      "name": "star-segment",
+      "rule": {
+        "id": "CVE-2022-48174",
+        "paths": [
+          "app/*.json"
+        ]
+      },
+      "finding": {
+        "vulnerability_id": "CVE-2022-48174",
+        "target_name": "web",
+        "pkg_purl": "pkg:npm/foo@1.2.3?arch=amd64&distro=test",
+        "artifact_target": "app/package-lock.json",
+        "pkg_path": "node_modules/foo/package.json"
+      },
+      "trivy_match": true
+    },
+    {
+      "name": "star-no-cross",
+      "rule": {
+        "id": "CVE-2022-48174",
+        "paths": [
+          "*.json"
+        ]
+      },
+      "finding": {
+        "vulnerability_id": "CVE-2022-48174",
+        "target_name": "web",
+        "pkg_purl": "pkg:npm/foo@1.2.3?arch=amd64&distro=test",
+        "artifact_target": "app/package-lock.json",
+        "pkg_path": "node_modules/foo/package.json"
+      },
+      "trivy_match": false
+    },
+    {
+      "name": "recursive",
+      "rule": {
+        "id": "CVE-2022-48174",
+        "paths": [
+          "**/*.json"
+        ]
+      },
+      "finding": {
+        "vulnerability_id": "CVE-2022-48174",
+        "target_name": "web",
+        "pkg_purl": "pkg:npm/foo@1.2.3?arch=amd64&distro=test",
+        "artifact_target": "app/package-lock.json",
+        "pkg_path": "node_modules/foo/package.json"
+      },
+      "trivy_match": true
+    },
+    {
+      "name": "recursive-middle",
+      "rule": {
+        "id": "CVE-2022-48174",
+        "paths": [
+          "node_modules/**/package.json"
+        ]
+      },
+      "finding": {
+        "vulnerability_id": "CVE-2022-48174",
+        "target_name": "web",
+        "pkg_purl": "pkg:npm/foo@1.2.3?arch=amd64&distro=test",
+        "artifact_target": "app/package-lock.json",
+        "pkg_path": "node_modules/foo/package.json"
+      },
+      "trivy_match": true
+    },
+    {
+      "name": "question",
+      "rule": {
+        "id": "CVE-2022-48174",
+        "paths": [
+          "app/package-lock.jso?"
+        ]
+      },
+      "finding": {
+        "vulnerability_id": "CVE-2022-48174",
+        "target_name": "web",
+        "pkg_purl": "pkg:npm/foo@1.2.3?arch=amd64&distro=test",
+        "artifact_target": "app/package-lock.json",
+        "pkg_path": "node_modules/foo/package.json"
+      },
+      "trivy_match": true
+    },
+    {
+      "name": "case-sensitive",
+      "rule": {
+        "id": "CVE-2022-48174",
+        "paths": [
+          "App/*.json"
+        ]
+      },
+      "finding": {
+        "vulnerability_id": "CVE-2022-48174",
+        "target_name": "web",
+        "pkg_purl": "pkg:npm/foo@1.2.3?arch=amd64&distro=test",
+        "artifact_target": "app/package-lock.json",
+        "pkg_path": "node_modules/foo/package.json"
+      },
+      "trivy_match": false
+    },
+    {
+      "name": "alternatives",
+      "rule": {
+        "id": "CVE-2022-48174",
+        "paths": [
+          "missing",
+          "app/*.json"
+        ]
+      },
+      "finding": {
+        "vulnerability_id": "CVE-2022-48174",
+        "target_name": "web",
+        "pkg_purl": "pkg:npm/foo@1.2.3?arch=amd64&distro=test",
+        "artifact_target": "app/package-lock.json",
+        "pkg_path": "node_modules/foo/package.json"
+      },
+      "trivy_match": true
+    },
+    {
+      "name": "no-match",
+      "rule": {
+        "id": "CVE-2022-48174",
+        "paths": [
+          "elsewhere/**"
+        ]
+      },
+      "finding": {
+        "vulnerability_id": "CVE-2022-48174",
+        "target_name": "web",
+        "pkg_purl": "pkg:npm/foo@1.2.3?arch=amd64&distro=test",
+        "artifact_target": "app/package-lock.json",
+        "pkg_path": "node_modules/foo/package.json"
+      },
+      "trivy_match": false
+    },
+    {
+      "name": "recursive-zero",
+      "rule": {
+        "id": "CVE-2022-48174",
+        "paths": [
+          "**/package-lock.json"
+        ]
+      },
+      "finding": {
+        "vulnerability_id": "CVE-2022-48174",
+        "target_name": "web",
+        "pkg_purl": "pkg:npm/foo@1.2.3?arch=amd64&distro=test",
+        "artifact_target": "package-lock.json",
+        "pkg_path": ""
+      },
+      "trivy_match": true
+    },
+    {
+      "name": "trailing-recursive-zero",
+      "rule": {
+        "id": "CVE-2022-48174",
+        "paths": [
+          "app/**"
+        ]
+      },
+      "finding": {
+        "vulnerability_id": "CVE-2022-48174",
+        "target_name": "web",
+        "pkg_purl": "pkg:npm/foo@1.2.3?arch=amd64&distro=test",
+        "artifact_target": "app",
+        "pkg_path": ""
+      },
+      "trivy_match": true
+    },
+    {
+      "name": "hidden-path",
+      "rule": {
+        "id": "CVE-2022-48174",
+        "paths": [
+          "**/.hidden"
+        ]
+      },
+      "finding": {
+        "vulnerability_id": "CVE-2022-48174",
+        "target_name": "web",
+        "pkg_purl": "pkg:npm/foo@1.2.3?arch=amd64&distro=test",
+        "artifact_target": ".hidden",
+        "pkg_path": ""
+      },
+      "trivy_match": true
+    },
+    {
+      "name": "no-normalization",
+      "rule": {
+        "id": "CVE-2022-48174",
+        "paths": [
+          "app/package-lock.json"
+        ]
+      },
+      "finding": {
+        "vulnerability_id": "CVE-2022-48174",
+        "target_name": "web",
+        "pkg_purl": "pkg:npm/foo@1.2.3?arch=amd64&distro=test",
+        "artifact_target": "./app/package-lock.json",
+        "pkg_path": ""
+      },
+      "trivy_match": false
+    },
+    {
+      "name": "combined-pass",
+      "rule": {
+        "id": "CVE-2022-48174",
+        "purls": [
+          "pkg:npm/foo"
+        ],
+        "paths": [
+          "app/*.json"
+        ]
+      },
+      "finding": {
+        "vulnerability_id": "CVE-2022-48174",
+        "target_name": "web",
+        "pkg_purl": "pkg:npm/foo@1.2.3?arch=amd64&distro=test",
+        "artifact_target": "app/package-lock.json",
+        "pkg_path": "node_modules/foo/package.json"
+      },
+      "trivy_match": true
+    },
+    {
+      "name": "combined-path-fail",
+      "rule": {
+        "id": "CVE-2022-48174",
+        "purls": [
+          "pkg:npm/foo"
+        ],
+        "paths": [
+          "elsewhere"
+        ]
+      },
+      "finding": {
+        "vulnerability_id": "CVE-2022-48174",
+        "target_name": "web",
+        "pkg_purl": "pkg:npm/foo@1.2.3?arch=amd64&distro=test",
+        "artifact_target": "app/package-lock.json",
+        "pkg_path": "node_modules/foo/package.json"
+      },
+      "trivy_match": false
+    },
+    {
+      "name": "combined-purl-fail",
+      "rule": {
+        "id": "CVE-2022-48174",
+        "purls": [
+          "pkg:npm/bar"
+        ],
+        "paths": [
+          "app/*.json"
+        ]
+      },
+      "finding": {
+        "vulnerability_id": "CVE-2022-48174",
+        "target_name": "web",
+        "pkg_purl": "pkg:npm/foo@1.2.3?arch=amd64&distro=test",
+        "artifact_target": "app/package-lock.json",
+        "pkg_path": "node_modules/foo/package.json"
+      },
+      "trivy_match": false
+    },
+    {
+      "name": "empty-path",
+      "rule": {
+        "id": "CVE-2022-48174",
+        "paths": [
+          ""
+        ]
+      },
+      "finding": {
+        "vulnerability_id": "CVE-2022-48174",
+        "target_name": "web",
+        "pkg_purl": "pkg:npm/foo@1.2.3?arch=amd64&distro=test",
+        "artifact_target": "",
+        "pkg_path": ""
+      },
+      "trivy_match": true
+    },
+    {
+      "name": "slash-sensitive",
+      "rule": {
+        "id": "CVE-2022-48174",
+        "paths": [
+          "/app/*"
+        ]
+      },
+      "finding": {
+        "vulnerability_id": "CVE-2022-48174",
+        "target_name": "web",
+        "pkg_purl": "pkg:npm/foo@1.2.3?arch=amd64&distro=test",
+        "artifact_target": "app/package-lock.json",
+        "pkg_path": ""
+      },
+      "trivy_match": false
+    }
+  ]
+}

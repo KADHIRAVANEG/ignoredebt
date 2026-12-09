@@ -25,6 +25,8 @@ jobs:
           echo 'c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6  /tmp/trivy.tar.gz' | sha256sum --check
           mkdir -p /tmp/trivy-bin
           tar -xzf /tmp/trivy.tar.gz -C /tmp/trivy-bin trivy
+      - name: Verify scope oracle against pinned Trivy
+        run: uv run python scripts/verify_scope_oracle.py --trivy /tmp/trivy-bin/trivy
       - name: Prepare database
         run: /tmp/trivy-bin/trivy --cache-dir /tmp/trivy-cache image --download-db-only --no-progress
       - name: Scan pinned public images

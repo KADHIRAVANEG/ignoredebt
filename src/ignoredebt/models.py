@@ -86,6 +86,7 @@ class Finding:
     pkg_name: str | None = None
     pkg_purl: str | None = None
     artifact_target: str | None = None
+    pkg_path: str | None = None
 
 
 @dataclass(frozen=True)
@@ -125,6 +126,7 @@ class EvaluationResult:
             len(self.coverage_issues) == 0
             and self.unsupported_rule_count == 0
             and len(self.errors) == 0
+            and all(d.verdict != Verdict.INCOMPLETE for d in self.decisions)
         )
 
     @property

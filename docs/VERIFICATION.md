@@ -1,6 +1,15 @@
 # Verification — December 9, 2026
 
-## Current increment
+## Scoped matching increment
+
+- 122 pytest tests pass locally on Python 3.12, including 42 captured upstream-oracle comparisons, unsupported/malformed scope cases, duplicate IDs, bounded globs, and combined scopes against an actual image report.
+- All 42 expected scope outcomes were independently rechecked with the real Trivy 0.77.0 `convert --ignorefile` command. This is a behavioral comparison, not a new image scan.
+- Strict mypy passes for 18 source files; Ruff lint/format and Git whitespace checks pass.
+- The wheel built successfully using cached dependencies after a PyPI timeout. A clean installed wheel reviewed combined PURL/path rules against actual image evidence from outside the checkout: matching scope exited 0 and nonmatching scope exited 1.
+- Documentation links/code fences and Git whitespace checks passed.
+- Supported PURL types and glob subset, missing-PURL behavior, and remaining limits are documented in [SCOPES.md](SCOPES.md).
+
+## Prior real-scanner increment
 
 Observed locally on Python 3.12:
 

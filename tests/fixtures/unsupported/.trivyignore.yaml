@@ -1,5 +1,5 @@
 vulnerabilities:
   - id: DEMO-FINDING-C
     paths:
-      - "usr/lib/libssl.so.3"
-    statement: "Unsupported path-scoped rule"
+      - "usr/{lib,lib64}/libssl.so.3"
+    statement: "Unsupported brace-alternation glob"

@@ -42,7 +42,8 @@ Work one milestone at a time. Checked items describe implemented work; runtime v
 
 - [ ] Versioned structured JSON errors for parser/preflight failures.
 - [ ] Explicit expected-platform matrix builder and missing-target diagnostics.
-- [ ] Faithful PURL/path matching checked against the pinned Trivy implementation.
+- [x] PURL/path matching for the documented subset, checked against Trivy 0.77.0.
+- [ ] Extend brace/class/escaped globs and additional PURL package types with oracle tests.
 - [ ] Expiry and ownership review metadata, separate from matching verdicts.
 - [ ] Windows/macOS invocation and filesystem compatibility tests.
 - [ ] A second real scanner/platform compatibility profile with stored fixtures.

@@ -54,6 +54,11 @@ def parse_trivy_report(path: Path, target_name: str) -> list[Finding]:
                 raise TrivyReportError("Missing vulnerability identifier")
             pkg_ident = vuln.get("PkgIdentifier")
             purl = pkg_ident.get("PURL") if isinstance(pkg_ident, dict) else None
+            if pkg_ident is not None and not isinstance(pkg_ident, dict):
+                raise TrivyReportError("Invalid package identifier")
+            for field_value in (artifact_target, vuln.get("PkgPath"), purl):
+                if field_value is not None and not isinstance(field_value, str):
+                    raise TrivyReportError("Invalid scope metadata type")
             findings.append(
                 Finding(
                     vulnerability_id=vuln_id,
@@ -61,6 +66,7 @@ def parse_trivy_report(path: Path, target_name: str) -> list[Finding]:
                     pkg_name=vuln.get("PkgName") if isinstance(vuln.get("PkgName"), str) else None,
                     pkg_purl=purl if isinstance(purl, str) else None,
                     artifact_target=artifact_target if isinstance(artifact_target, str) else None,
+                    pkg_path=vuln.get("PkgPath"),
                 )
             )
     return findings
