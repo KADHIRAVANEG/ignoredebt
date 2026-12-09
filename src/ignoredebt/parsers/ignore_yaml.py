@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from ignoredebt.exceptions import parse_date
-from ignoredebt.inputs import InputError, load_yaml
+from ignoredebt.inputs import InputError, load_yaml_bytes, read_bytes
 from ignoredebt.models import IgnoreRule, SourceLocation
 from ignoredebt.scopes import ScopeError, parse_purl, validate_path_pattern
 
@@ -21,7 +21,15 @@ class IgnoreParseError(ValueError):
 def parse_ignore_file(path: Path) -> list[IgnoreRule]:
     """Parse a .trivyignore.yaml file into IgnoreRule objects."""
     try:
-        data, node = load_yaml(path, _MAX_BYTES)
+        return parse_ignore_bytes(read_bytes(path, _MAX_BYTES), path)
+    except InputError as exc:
+        raise IgnoreParseError(str(exc)) from exc
+
+
+def parse_ignore_bytes(raw: bytes, path: Path) -> list[IgnoreRule]:
+    """Parse an immutable source snapshot, preserving existing file diagnostics."""
+    try:
+        data, node = load_yaml_bytes(raw, _MAX_BYTES)
     except InputError as exc:
         raise IgnoreParseError(str(exc)) from exc
     rule_lines: list[int] = []

@@ -1,5 +1,14 @@
 # Verification — December 9, 2026
 
+## Review-only patch increment
+
+- **213 pytest tests pass** locally, including 35 new patch tests. Git applies generated diffs only in disposable test directories to confirm exact candidate bytes.
+- Strict mypy passes for 20 source files; Ruff lint/format and Git whitespace checks pass.
+- Covered surrounding comments, Unicode, CRLF, multiline scalars, no final newline, removing all rules, scoped duplicates, stale/missing evidence, source-digest mismatch, concurrent source edits, ownership conflicts, artifact tampering, and output overwrite refusal.
+- Source distribution and wheel build offline. A clean installed wheel, invoked outside the checkout, generated a bundle from stored real Trivy evidence, verified the intact bundle, and rejected a stale temporary source. Original input bytes remained unchanged.
+- Generation and verification never apply edits to input files. Unsupported layouts and incomplete evidence are refused; owned removals require manual paired-file review.
+- Bundle verification establishes source/patch consistency only. Evidence authenticity/freshness and hostile-filesystem race resistance are not claimed. See [PATCHES.md](PATCHES.md).
+
 ## Expiry and ownership increment
 
 - **178 pytest tests pass** locally on Python 3.12, including fixed UTC boundary/offset cases, expired-but-matched rules, incomplete-evidence precedence, scoped ownership identity, stale/ambiguous keys, unsafe metadata, and all report formats.

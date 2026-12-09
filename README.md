@@ -156,6 +156,12 @@ Ignore YAML + target manifest + reports + producer claims
 
 Python, Typer, ruamel.yaml, pytest, Ruff, and mypy. No live network calls or automatic deletion are performed by the review command.
 
+## Review-only patch suggestions
+
+Generate a digest-bound removal suggestion with `ignoredebt suggest`, then check its source/artifact consistency with `ignoredebt verify-patch`. Only fully supported unmatched rules in a complete evaluation qualify. Inputs are never edited, and expiry alone does not make a rule removable.
+
+The bundle preserves surrounding source formatting/comments and refuses stale digests, ambiguous layouts, existing output paths, and owned removals that would orphan metadata. See [commands, constraints, and review steps](docs/PATCHES.md). A successful suggestion is a review artifact, not an applied change or authenticated approval.
+
 ## Development
 
 ```sh

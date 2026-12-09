@@ -52,7 +52,9 @@ Work one milestone at a time. Checked items describe implemented work; runtime v
 
 ## P2: optional features after repeat use
 
-- [ ] Review-only patches bound to the original ignore-file digest; no auto-apply.
+- [x] Review-only removal patches bound to source/patch/candidate digests; no auto-apply.
+- [x] Byte-preserving block edits, stale-input verification, Git applicability tests, and ownership-orphan refusal.
+- [ ] Paired ignore/ownership edits and broader YAML layouts after preservation tests.
 - [ ] Compare complete review baselines with changed-coverage warnings.
 - [ ] SARIF output with source-linked findings and schema validation.
 - [ ] Authenticated evidence using existing signing tools.

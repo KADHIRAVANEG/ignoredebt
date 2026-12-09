@@ -49,7 +49,13 @@ def load_json(path: Path, limit: int = 50 * 1024 * 1024) -> Any:
 
 
 def load_yaml(path: Path, limit: int) -> tuple[Any, Any]:
-    raw = read_bytes(path, limit)
+    return load_yaml_bytes(read_bytes(path, limit), limit)
+
+
+def load_yaml_bytes(raw: bytes, limit: int) -> tuple[Any, Any]:
+    """Validate and parse the exact bytes being evaluated or proposed for review."""
+    if len(raw) > limit:
+        raise InputError("Input exceeds size limit")
     parser = YAML(typ="safe")
     depth = 0
     try:

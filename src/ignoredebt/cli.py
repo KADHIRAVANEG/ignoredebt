@@ -164,3 +164,55 @@ def scan(
         )
         raise typer.Exit(code=2) from None
     typer.echo("Scan complete. Bundle contains report.json, report.evidence.json, targets.yaml.")
+
+
+@app.command("suggest")
+def suggest_patch(
+    ignore: Annotated[Path, typer.Option("--ignore")],
+    manifest: Annotated[Path, typer.Option("--manifest")],
+    expected_digest: Annotated[
+        str, typer.Option("--expected-digest", help="Expected original ignore file sha256:<hex>")
+    ],
+    output_dir: Annotated[Path, typer.Option("--output-dir", help="New review bundle directory")],
+    exceptions: Annotated[Path | None, typer.Option("--exceptions")] = None,
+    now: Annotated[str | None, typer.Option("--now", help="Demo/test clock override")] = None,
+) -> None:
+    """Generate a removal-only patch for human review; never applies it."""
+    from ignoredebt.patches import suggest
+
+    try:
+        current = datetime.fromisoformat(now.replace("Z", "+00:00")) if now else datetime.now(UTC)
+        if current.tzinfo is None:
+            raise ValueError("Review clock requires a timezone")
+        code = suggest(ignore, manifest, output_dir, expected_digest, current, exceptions)
+    except (ValueError, OSError):
+        typer.echo(
+            "Error: cannot safely generate a review patch; check digest, evidence, "
+            "layout, ownership, and output path.",
+            err=True,
+        )
+        raise typer.Exit(2) from None
+    typer.echo(
+        "Review bundle generated; no inputs changed."
+        if output_dir.exists()
+        else "No removal patch generated; inspect lifecycle review issues with check."
+    )
+    raise typer.Exit(code)
+
+
+@app.command("verify-patch")
+def verify_review_patch(
+    ignore: Annotated[Path, typer.Option("--ignore")],
+    bundle: Annotated[Path, typer.Option("--bundle")],
+) -> None:
+    """Check source and patch consistency without applying any edit."""
+    from ignoredebt.patches import verify_patch
+
+    try:
+        verify_patch(ignore, bundle)
+    except (ValueError, OSError):
+        typer.echo("Error: invalid, changed, or stale review bundle.", err=True)
+        raise typer.Exit(2) from None
+    typer.echo(
+        "Source/patch integrity verified. Reevaluate evidence before approval; no edits applied."
+    )
