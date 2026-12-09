@@ -56,8 +56,29 @@ def parse_evidence(path: Path) -> ScanEvidence:
         raise EvidenceError("scanner_version must identify a Trivy release")
     if data["db_digest"] == "sha256:" + "0" * 64:
         raise EvidenceError("Placeholder database digest is unsupported")
-    if data["scanner_version"] != "trivy 0.58.0":
-        raise EvidenceError("Unsupported scanner version; expected trivy 0.58.0")
+    if data["scanner_version"] not in {"trivy 0.58.0", "trivy 0.77.0"}:
+        raise EvidenceError("Unsupported scanner version; expected trivy 0.58.0 or 0.77.0")
+    if data["scanner_version"] == "trivy 0.77.0":
+        from ignoredebt.scanner import PROFILE
+
+        if data.get("producer_profile") != PROFILE:
+            raise EvidenceError("Missing supported producer profile")
+        expected = {
+            "scanners": ["vuln"],
+            "all_severities": True,
+            "ignore_unfixed": False,
+            "ignore_status": [],
+            "ignorefile": "empty",
+            "ignore_policy": "disabled",
+            "vex": [],
+            "skip_files": [],
+            "skip_dirs": [],
+            "config": "empty",
+            "environment": "isolated",
+            "offline_scan": True,
+        }
+        if data.get("scan_settings") != expected:
+            raise EvidenceError("Unsupported or filtered producer settings")
     filtered = data.get("filtered_or_suppressed")
     if not isinstance(filtered, bool):
         raise EvidenceError(f"'filtered_or_suppressed' must be boolean in {path}")
@@ -107,6 +128,17 @@ def validate_target_evidence(
         report_bytes = read_bytes(target.report, 50 * 1024 * 1024)
     except InputError:
         return [f"{target.name}: report is unreadable or exceeds size limit"]
+    if ev.scanner_version == "trivy 0.77.0":
+        from ignoredebt.scanner import ScanError, report_identity
+
+        try:
+            digests, platform = report_identity(target.report)
+        except (ScanError, InputError, AttributeError, TypeError):
+            return [f"{target.name}: invalid report identity metadata"]
+        if ev.image_digest not in digests:
+            issues.append(f"{target.name}: report image identity mismatch")
+        if ev.platform != platform or target.platform != platform:
+            issues.append(f"{target.name}: report/evidence/manifest platform mismatch")
     actual_digest = f"sha256:{hashlib.sha256(report_bytes).hexdigest()}"
     if ev.report_digest != actual_digest:
         issues.append(f"{target.name}: report_digest does not match {target.report.name}")

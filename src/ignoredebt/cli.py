@@ -129,3 +129,33 @@ def produce(
         typer.echo("Error: invalid producer claims, report, or output path", err=True)
         raise typer.Exit(code=2) from None
     typer.echo("Wrote producer evidence; provenance is not authenticated.")
+
+
+@app.command()
+def scan(
+    image: Annotated[str, typer.Option("--image", help="Public image repository@sha256 digest")],
+    output_dir: Annotated[Path, typer.Option("--output-dir", help="New evidence bundle directory")],
+    cache_dir: Annotated[Path, typer.Option("--cache-dir", help="Prepared Trivy cache")],
+    trivy: Annotated[str, typer.Option("--trivy", help="Trivy 0.77.0 executable")] = "trivy",
+    platform: Annotated[str, typer.Option("--platform")] = "linux/amd64",
+) -> None:
+    """Scan a pinned public image with isolated settings and bind its evidence."""
+    import subprocess
+
+    from ignoredebt.scanner import ScanError, scan_image
+
+    try:
+        scan_image(image, output_dir, cache_dir, trivy, platform)
+    except (
+        ScanError,
+        InputError,
+        TrivyReportError,
+        OSError,
+        ValueError,
+        subprocess.SubprocessError,
+    ):
+        typer.echo(
+            "Error: scan failed or inputs unsupported; no complete bundle is guaranteed.", err=True
+        )
+        raise typer.Exit(code=2) from None
+    typer.echo("Scan complete. Bundle contains report.json, report.evidence.json, targets.yaml.")

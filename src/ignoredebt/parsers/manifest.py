@@ -65,8 +65,13 @@ def parse_manifest(path: Path) -> Manifest:
     for idx, item in enumerate(targets_raw):
         if not isinstance(item, dict):
             raise ManifestError(f"Target at index {idx} must be a mapping")
-        if set(item) - {"name", "image_digest", "report", "metadata"}:
+        if set(item) - {"name", "image_digest", "report", "metadata", "platform"}:
             raise ManifestError("Unsupported target field")
+        if "platform" in item and (
+            not isinstance(item["platform"], str)
+            or item["platform"] not in {"linux/amd64", "linux/arm64"}
+        ):
+            raise ManifestError("Unsupported target platform")
         name = item.get("name")
         if not isinstance(name, str) or not name.strip():
             raise ManifestError(f"Target at index {idx} has invalid name")
@@ -87,6 +92,7 @@ def parse_manifest(path: Path) -> Manifest:
                 image_digest=digest,
                 report=report_path,
                 metadata=metadata_path,
+                platform=item.get("platform"),
             )
         )
 

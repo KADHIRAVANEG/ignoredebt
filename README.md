@@ -50,7 +50,7 @@ Add `--format json` or `--format markdown`. JSON includes schema version 1, sour
 ## Supported prototype contract
 
 - `.trivyignore.yaml`: the `vulnerabilities` section with nonempty string `id` and optional `statement`.
-- Trivy JSON `SchemaVersion: 2`; synthetic producer profile `trivy 0.58.0`.
+- Trivy JSON `SchemaVersion: 2`; legacy synthetic profile `trivy 0.58.0` and controlled real producer `trivy 0.77.0`.
 - Empty/null `Results` and `Vulnerabilities` collections are accepted when explicitly present; malformed records are errors, not silently discarded.
 - `purls`, `paths`, `expired_at`, other sections, and unknown rule fields are **UNSUPPORTED**. These need tested semantics before expansion.
 - Required targets, immutable image digests, report hashes, successful producer status, timezone-aware scan timestamps, database digest, and an explicit unfiltered producer assertion.
@@ -58,7 +58,7 @@ Add `--format json` or `--format markdown`. JSON includes schema version 1, sour
 - Relative manifest paths must stay inside the manifest directory, including resolved symlinks. Duplicate target names/report paths/metadata paths and unknown manifest policy fields are rejected.
 - Bounded inputs: manifest 1 MiB, ignore YAML 2 MiB, evidence 1 MiB, report 50 MiB. YAML aliases and depth greater than 32 are rejected; duplicate JSON/YAML keys are rejected.
 
-This profile is tested with synthetic fixtures. It is **not yet a certification of real scans from every Trivy version**. Collecting and verifying real exported scanner fixtures is a remaining release gate.
+Compatibility is limited to the documented fixture and producer profiles. It is not certification of every Trivy version, platform, or package ecosystem. See the real-scan validation record for the exact images and outcomes.
 
 ## Target manifest
 
@@ -75,7 +75,29 @@ targets:
 
 Replace the placeholder with a real digest. The manifest is the user's declaration of complete coverage; IgnoreDebt cannot discover a service omitted from it.
 
-## Producer evidence
+## Scan a real public image
+
+The `scan` producer supports **Trivy 0.77.0**, an immutable public image reference, and `linux/amd64` or `linux/arm64`. The local database must be provisioned first. This inspects image files; it never starts the image.
+
+```sh
+trivy --cache-dir /tmp/ignoredebt-cache image --download-db-only
+uv run ignoredebt scan \
+  --image 'docker.io/library/alpine@sha256:<actual-image-digest>' \
+  --cache-dir /tmp/ignoredebt-cache \
+  --output-dir ./scan-bundle
+uv run ignoredebt check \
+  --ignore .trivyignore.yaml --manifest scan-bundle/targets.yaml --format markdown
+```
+
+Replace the digest placeholder. Use `--trivy /absolute/path/to/trivy` if necessary. `scan-bundle` must not exist. A successful bundle contains the unmodified `report.json`, `report.evidence.json`, and `targets.yaml` (JSON is valid YAML).
+
+The wrapper uses an isolated environment and working directory, no user registry credentials, empty config/ignore files, all severities, vulnerability-only scanning, no VEX/Rego/status filtering, and a frozen database. It disables dependency-identification network requests with `--offline-scan`; image retrieval still needs network access. It hashes the database before/after scanning and verifies report repository identity and platform. Evaluation checks the same bindings.
+
+This profile supports public images only. It does not verify all possible scanner coverage, image signatures, or package-detection completeness. Do not mutate the cache or input files during use. Use a separately provisioned trusted Trivy binary and database; the wrapper does not install them.
+
+See [real-scan validation](docs/REAL_TRIVY.md), [TODO](TODO.md), and [improvement suggestions](docs/IMPROVEMENTS.md).
+
+## Manual producer evidence
 
 `produce` hashes an existing report and records explicit user claims. It does **not** run Trivy, verify invocation flags, authenticate the producer, or recover the actual scan timestamp. Use it immediately after a successful trusted scan; do not re-date an old report to make it fresh.
 
@@ -94,7 +116,7 @@ uv run ignoredebt produce \
 
 Evidence fields are `image_digest`, `platform`, `report_digest`, `completed_at`, `status`, `scanner_version`, `report_format`, `db_digest`, and `filtered_or_suppressed`. Scan timestamps more than five minutes ahead of the review clock are rejected.
 
-Do not use filtered exports to conclude that an exception is stale. Severity/status filters, ignore files, Rego/VEX suppression, and target-selection exclusions can hide relevant findings. A fully verified producer wrapper with effective settings and platform binding is still future work.
+Do not use filtered exports to conclude that an exception is stale. Severity/status filters, ignore files, Rego/VEX suppression, and target-selection exclusions can hide relevant findings. Use the controlled `scan` command for a stronger settings and image/platform binding contract. Stored metadata is still unsigned and must come from a trusted producer.
 
 ## Verdicts and exit codes
 
@@ -126,8 +148,8 @@ Python, Typer, ruamel.yaml, pytest, Ruff, and mypy. No live network calls or aut
 ```sh
 uv sync --extra dev
 uv run mypy src
-uv run ruff check src tests
-uv run ruff format --check src tests
+uv run ruff check src scripts tests
+uv run ruff format --check src scripts tests
 uv run pytest
 uv build
 ```
@@ -138,8 +160,8 @@ Use feature branches based on `develop`, following [TODO.md](TODO.md). Keep new 
 
 ## Next release gates
 
-- [ ] Verify real Trivy fixtures and pin the full producer recipe.
-- [ ] Bind effective scanner settings and platform independently of manual claims.
+- [ ] Complete independent real-project trials beyond the public scanner regression cases.
+- [x] Add a controlled producer with explicit settings and report/manifest platform binding.
 - [ ] Expand scope matching only with tests against Trivy semantics.
 - [ ] Add authenticated producer provenance if required by users.
 - [ ] Complete an independent maintainer trial.

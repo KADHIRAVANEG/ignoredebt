@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "policy": {
+    "max_scan_age_hours": 24
+  },
+  "targets": [
+    {
+      "name": "image",
+      "image_digest": "sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f",
+      "platform": "linux/amd64",
+      "report": "report.json",
+      "metadata": "report.evidence.json"
+    }
+  ]
+}

@@ -50,6 +50,7 @@ class TargetSpec:
     image_digest: str
     report: Path
     metadata: Path
+    platform: str | None = None
 
 
 @dataclass(frozen=True)

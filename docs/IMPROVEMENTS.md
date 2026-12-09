@@ -1,0 +1,39 @@
+# Improvements and new features
+
+Prioritized for correctness and repeat maintainer use. These are proposals, not delivered features.
+
+## Delivered in this increment
+
+The controlled Trivy 0.77.0 producer and the two-image real-report regression suite are now implemented. See [the validation record](REAL_TRIVY.md) for exact artifacts and observed results. Stored producer settings are still unsigned claims; private registries and independent maintainer use remain unverified.
+
+## Next: make the release trustworthy
+
+| Priority | Improvement | Why | Acceptance evidence |
+| --- | --- | --- | --- |
+| P0 | Expand producer fault-injection and real-project coverage | The new producer is tested on two public images, not every workflow | Cache mutation/timeout failures and independent application-image trials |
+| P0 | Maintain and refresh the new real-scanner regression set | Scanner and database behavior evolves | Reviewed new snapshots and recorded compatibility differences |
+| P0 | Pin dependency resolution and scan it | Broad ranges drift between installs | Reviewed lock, clean installation, recorded dependency audit |
+| P0 | Independent maintainer trial | Internal demos do not establish usefulness | A maintainer runs a release matrix and explains each verdict without assistance |
+| P1 | Structured preflight errors in JSON | Consumers currently parse stderr for invalid inputs | Stable error codes and schema for every failed invocation |
+| P1 | Platform-aware multi-target manifest builder | Handwritten image matrices can omit targets | Explicit expected matrix, duplicate/missing/platform-conflict tests |
+| P1 | Atomic bundle publication and race-resistant file reads | Concurrent writes can break evidence integrity | Fault-injection and changed-input tests; no partial bundle accepted |
+| P1 | More scanner/platform compatibility profiles | One tested binary/platform limits adoption | Real scans and regression fixtures per supported version/platform |
+
+## Features worth adding after the above
+
+1. **Trivy-equivalent scoped matching.** Implement paths and PURLs against pinned Trivy behavior, including versionless PURLs, combined scopes, absent package metadata, and duplicate IDs. Do not implement simple string matching and call it equivalent.
+2. **Expiry and exception ownership.** Show expired rules, owner, reason, and review deadline separately from evidence that a finding still matches. Expired does not mean the vulnerability is fixed.
+3. **Review-only patch generation.** Bind the patch to the original ignore-file digest, preserve comments, and exclude incomplete/unsupported rules. Never apply changes automatically.
+4. **Baseline comparison.** Show new review candidates since the previous complete run without hiding current unknowns or changed coverage.
+5. **SARIF output.** Add source-linked rule review findings for code scanning, with a schema validator and clear distinction between review debt and actual vulnerabilities.
+6. **Reusable GitHub workflow.** Generate complete evidence in a trusted scan job and upload safe summaries. Keep candidate policy changes visible, and test shell-injection boundaries.
+7. **Evidence signing.** Integrate existing signing/verifying tools if users need authenticated provenance. Avoid implementing cryptography.
+8. **Additional scanner adapters.** Add Grype or another scanner only when users request it; reuse the verdict contract while keeping scanner-specific matching and coverage rules separate.
+
+## Features to defer
+
+A dashboard, LLM-generated risk scoring, automatic deletion/merging, hosted raw-report uploads, broad cloud integrations, and many package managers add maintenance before the core workflow is validated. Start with a reliable CLI and one ecosystem.
+
+## Validate usefulness
+
+Recruit three Trivy maintainers and aim for one independent successful run plus use on a second release. Track unsafe candidate suggestions (target zero), misunderstood unknowns, setup effort, unsupported scopes, and repeat use. Report observed results rather than invented savings or adoption numbers.

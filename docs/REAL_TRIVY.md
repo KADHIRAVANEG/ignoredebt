@@ -1,0 +1,71 @@
+# Real Trivy validation — December 9, 2026
+
+Two public Alpine images were scanned by the controlled IgnoreDebt producer. Images were inspected, never executed. Full raw JSON reports are committed under `tests/fixtures/real-trivy/`; no finding records were fabricated or removed.
+
+## Exact inputs
+
+- Trivy: **0.77.0**, Linux x86_64 binary from the upstream GitHub release.
+- Release archive SHA-256: `c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6`, matched against the published checksum file. This checks archive consistency; it is not independent signature verification.
+- Platform: `linux/amd64`.
+- Older image: `docker.io/library/alpine@sha256:02bb6f428431fbc2809c5d1b41eab5a68350194fb508869a33cb1af4444c9b11` (resolved from `alpine:3.18.0`).
+- Newer image: `docker.io/library/alpine@sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f` (resolved from `alpine:3.22` during this run).
+- Database schema: 2; updated `2026-12-09T01:22:29.458653649Z`.
+- Database file SHA-256: `eff2b3060cad82e7d5574d7567c9eb7e7ad84b3071c736a2be91e2b20b71665f`.
+- Downloaded GHCR database layer SHA-256: `607a165bb4e9722f7fc3ab02a99263950edc0be3e7bd8f92d615235e0b754905`, checked before extraction.
+
+The default database transport was slow locally, so this run fetched the upstream GHCR OCI manifest/layer directly and verified the layer digest before extracting `trivy.db` and `metadata.json`. No database records were modified. The capture script then used that prepared cache with updates disabled and verified the database file stayed unchanged during each scan.
+
+## Observed outcomes
+
+| Review | Expected/observed result | Exit |
+| --- | --- | --- |
+| Both actual reports, ignore `CVE-2022-48174` | STILL_MATCHED in `old` only | 0 |
+| Newer report only, same exception | UNMATCHED_IN_SCOPE | 1 |
+| Missing older report | INCOMPLETE, zero review candidates | 2 |
+| Tampered report bytes | INCOMPLETE, digest mismatch | 2 |
+| Wrong platform | INCOMPLETE, platform mismatch | 2 |
+| Filtered settings claim | INCOMPLETE, unsupported producer settings | 2 |
+| Report image identity changed and rehashed | INCOMPLETE, identity mismatch | 2 |
+| Review clock beyond allowed age | INCOMPLETE, stale evidence | 2 |
+
+The older report contains **22 unique advisory IDs** and the newer report **14**. These are unique IDs, not severity-weighted risk scores, and they do not establish exploitability. The selected old-only finding is real scanner output. A current scan may produce different results as vulnerability data evolves.
+
+The raw image metadata, package inventory, and per-finding references remain available in the committed reports. No database or scanner binary is included in the repository.
+
+## Reproduce a fresh capture
+
+Install/verify Trivy 0.77.0 from [upstream releases](https://github.com/aquasecurity/trivy/releases/tag/v0.77.0), prepare its database, then run:
+
+```sh
+trivy --cache-dir /tmp/ignoredebt-cache image --download-db-only
+uv run python scripts/capture_real_scans.py \
+  --trivy /absolute/path/to/trivy \
+  --cache-dir /tmp/ignoredebt-cache \
+  --output-dir /tmp/ignoredebt-fresh-capture
+```
+
+The output directory must not exist. This downloads public image layers and performs real scans with fixed settings; it never runs the images. The script selects an advisory observed in the older report and absent from the newer report. If no such advisory exists, it stops rather than inventing one. A refreshed database can change the selected advisory and counts.
+
+For an actual fresh review:
+
+```sh
+uv run ignoredebt check \
+  --ignore /tmp/ignoredebt-fresh-capture/.trivyignore.yaml \
+  --manifest /tmp/ignoredebt-fresh-capture/targets.yaml --format markdown
+```
+
+## Replay the stored regression evidence offline
+
+The test suite freezes the review clock to `capture.json` so old fixtures remain useful without disabling operational freshness checks:
+
+```sh
+uv run pytest tests/integration/test_real_trivy.py
+```
+
+These nine offline tests do not rerun Trivy or refresh its database. The manual `live-trivy` workflow reruns public-image capture when explicitly dispatched. Avoid calling an offline replay a fresh scan.
+
+## Trust limits
+
+The producer controls process settings and checks report/manifest/metadata identity. Stored bundles remain unsigned and can be forged by someone who controls all inputs; this is not authenticated provenance. The only platform actually exercised live in this run was Linux amd64. Arm64 is accepted by the producer but still needs its own live validation. No private registries, application images, or production credentials were used.
+
+Trivy's [filtering documentation](https://trivy.dev/docs/latest/configuration/filtering/) describes mechanisms that can remove findings. The controlled profile disables those filters within its documented configuration; it does not guarantee every package is discoverable or that every vulnerability is known.
