@@ -34,7 +34,7 @@ Work one milestone at a time. Checked items describe implemented work; runtime v
 - [ ] Audit dependencies and document advisories before a public release.
 - [ ] Review the trust contract: producer settings remain unsigned claims in stored bundles.
 - [ ] Add atomic bundle publication and race-resistant input snapshotting.
-- [ ] Exercise actual Python 3.11 and 3.12 CI and clean wheel installation.
+- [x] Exercise actual Python 3.11 and 3.12 CI and clean wheel installation (GitHub CI run 48247084128).
 - [ ] Configure private vulnerability reporting and add SECURITY.md/CONTRIBUTING.md.
 - [ ] Confirm PyPI name availability and build/sign checksummed release artifacts.
 

@@ -28,4 +28,4 @@ The prior evidence-hardening increment had 42 passing tests and a clean installe
 
 Live scanning exercised Linux amd64 public images only. Arm64, private registries, production application images, race-resistant filesystem snapshotting, dependency auditing, and independent maintainer adoption remain unverified. Producer metadata is unsigned. A passing review is about scanner-observed matches within declared coverage, not universal remediation or authenticated provenance.
 
-Hosted CI status is separate from local verification. The manual live-scanner workflow is provided for repeat capture, not silently dispatched as a release. No PyPI, GHCR, Marketplace, AUR package, or version tag was published by this increment.
+Hosted [CI run 48247084128](https://github.com/KADHIRAVANEG/ignoredebt/actions/runs/48247084128) passed on Python 3.11 and 3.12 for source merge `ce0c7c7`, including tests, lint, formatting, strict types, wheel build, and clean installation. The manual live-scanner workflow is provided for repeat capture, not silently dispatched as a release. No PyPI, GHCR, Marketplace, AUR package, or version tag was published by this increment.
