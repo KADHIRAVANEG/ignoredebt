@@ -1,0 +1,28 @@
+{
+  "image_digest": "sha256:02bb6f428431fbc2809c5d1b41eab5a68350194fb508869a33cb1af4444c9b11",
+  "platform": "linux/amd64",
+  "report_digest": "sha256:db7dac7b83382f7bd7647b4452ae980bacf2f5e7445db4312c1ef293b0896895",
+  "completed_at": "2026-12-09T06:47:54.471845+00:00",
+  "status": "success",
+  "scanner_version": "trivy 0.77.0",
+  "report_format": "json",
+  "db_digest": "sha256:eff2b3060cad82e7d5574d7567c9eb7e7ad84b3071c736a2be91e2b20b71665f",
+  "filtered_or_suppressed": false,
+  "producer_profile": "trivy-image-unfiltered-v1",
+  "scan_settings": {
+    "scanners": [
+      "vuln"
+    ],
+    "all_severities": true,
+    "ignore_unfixed": false,
+    "ignore_status": [],
+    "ignorefile": "empty",
+    "ignore_policy": "disabled",
+    "vex": [],
+    "skip_files": [],
+    "skip_dirs": [],
+    "config": "empty",
+    "environment": "isolated",
+    "offline_scan": true
+  }
+}

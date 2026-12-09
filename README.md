@@ -1,94 +1,68 @@
 # IgnoreDebt
 
-Know which vulnerability exceptions still match your release—and when the evidence is incomplete.
+Review Trivy vulnerability exceptions against the scan coverage you actually have.
 
-IgnoreDebt is a planned local command-line tool for reviewing Trivy vulnerability ignore rules against a declared set of scan reports. It is designed to identify rules that still match findings, highlight unmatched rules for human review, and explain when missing evidence prevents a trustworthy conclusion.
+**Status: local development prototype.** The CLI and synthetic examples work from source. This checkout has not established a published PyPI package, container release, or independently validated production workflow. Do not use a green result as proof that an image is safe.
 
-> Project status: design / pre-implementation. No installable release is available yet. Commands, configuration, output examples, repository structure, and milestones below describe the proposed implementation. They are not working features today.
+## Why it exists
 
-## The problem
+An ignore rule may stop matching the web image while still matching a worker. IgnoreDebt checks a declared matrix of exported scans before identifying an unmatched rule for human review. Missing evidence blocks a complete result.
 
-Vulnerability exceptions can outlive the dependencies or images that originally needed them. Reviewing them manually becomes harder when a release contains several services or architectures.
+## Install from this checkout
 
-For example:
+Requires Python 3.11 or newer. No Docker, cloud account, or Trivy executable is needed to run the included synthetic examples.
 
-- The web image has been patched.
-- The worker image still contains the ignored vulnerability.
-- The ignore file is shared by both images.
-
-Looking only at the web scan could lead a reviewer to remove a rule that still matches the worker. An empty report can also be misleading if findings were filtered out or a required scan never ran.
-
-IgnoreDebt's central question is:
-
-Does this rule still match any finding in the complete, supported scan coverage declared for this review?
-
-## Who it is for
-
-- Maintainers using Trivy in container release pipelines.
-- DevSecOps engineers reviewing vulnerability exceptions.
-- Teams shipping several services or platform-specific images.
-- Open-source maintainers who want explainable exception-review evidence.
-
-The first release targets existing exported scan reports. It does not require a cloud account, a live cluster, or application credentials.
-
-## Planned first-release capabilities
-
-- Parse a documented subset of .trivyignore.yaml vulnerability rules.
-- Preserve rule identities and source locations.
-- Read Trivy vulnerability JSON and scan-producer metadata.
-- Check required target coverage, artifact identity, freshness, and supported scan settings.
-- Match supported rule IDs and scopes without weakening their meaning.
-- Produce terminal, versioned JSON, and CI-friendly Markdown reports.
-- Return distinct exit codes for review candidates and incomplete evaluation.
-- Keep ignore files and input reports unchanged.
-
-The supported Trivy version, report schema, ignore fields, and path semantics must be documented and tested before tagging v0.1. Unimplemented scope or filtering semantics remain unsupported rather than being approximated.
-
-## Verdicts
-
-| Verdict | Meaning | Review action |
-|---|---|---|
-| STILL_MATCHED | At least one supplied target contains a supported matching finding. | Retain the rule unless a separate policy decision changes the exception. |
-| UNMATCHED_IN_SCOPE | No finding matches across the complete declared, supported evidence set. | Consider removal after reviewing the evidence and target list. |
-| INCOMPLETE | Required scans or trustworthy scan context are missing, stale, or inconsistent. | Repair the evidence before considering removal. |
-| UNSUPPORTED | The rule or scan uses semantics the matcher cannot evaluate. | Review manually or add tested support. |
-
-Matching and coverage are recorded separately. A worker match remains visible even if another target is missing, but the overall evaluation remains incomplete. A partial run must never produce an apparently clean review.
-
-UNMATCHED_IN_SCOPE is limited to the declared targets and supplied evidence. It does not prove that the vulnerability is fixed everywhere or that an exception is universally unnecessary.
-
-## How it is intended to work
-
-```mermaid
-flowchart TD
-    A["Ignore rules (.trivyignore.yaml)<br/>+ Target manifest (targets.yaml)<br/>+ Scan reports & producer metadata"] --> B["Validate formats & bind reports<br/>to artifact identities"]
-    B --> C["Check required coverage,<br/>freshness & scan settings"]
-    C --> D["Match supported rules against<br/>findings in declared scope"]
-    D --> E["Emit explainable verdicts<br/>(Terminal / JSON / Markdown)"]
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -e '.[dev]'
+.venv/bin/ignoredebt --help
 ```
 
-The proposed implementation separates parsing, evidence validation, matching, and reporting. Renderers consume decisions; they do not implement independent matching logic.
+Alternatively, with uv installed:
 
-## Proposed usage
+```sh
+uv sync --extra dev
+uv run ignoredebt --help
+```
 
-These commands are interface proposals, not installation or execution instructions for a released package.
+## Run the four examples
 
-ignoredebt check \
-  --ignore .trivyignore.yaml \
-  --manifest targets.yaml
+These committed scans are synthetic and timestamped December 5, 2026. `--now` is an explicit **demo/test clock override**, not a freshness bypass for operational reviews. Omit it for actual reviews so the real current time is used.
 
-ignoredebt check \
-  --ignore .trivyignore.yaml \
-  --manifest targets.yaml \
-  --format json
+```sh
+uv run ignoredebt check \
+  --ignore tests/fixtures/still-matched/.trivyignore.yaml \
+  --manifest tests/fixtures/still-matched/targets.yaml \
+  --now 2026-12-05T12:30:00Z
+```
 
-ignoredebt check \
-  --ignore .trivyignore.yaml \
-  --manifest targets.yaml \
-  --format markdown
+Replace `still-matched` in both paths to explore the other cases:
 
-### Proposed target manifest
+| Case | Expected result | Exit code |
+| --- | --- | --- |
+| `still-matched` | Worker still matches the rule | 0 |
+| `unmatched` | No match in complete declared coverage; human review candidate | 1 |
+| `incomplete` | Required worker scan absent | 2 |
+| `unsupported` | Unsupported rule scope | 2 |
 
+Add `--format json` or `--format markdown`. JSON includes schema version 1, source locations, per-rule reasons, coverage issues, and the exit code. The inputs remain unchanged.
+
+## Supported prototype contract
+
+- `.trivyignore.yaml`: the `vulnerabilities` section with nonempty string `id` and optional `statement`.
+- Trivy JSON `SchemaVersion: 2`; legacy synthetic profile `trivy 0.58.0` and controlled real producer `trivy 0.77.0`.
+- Empty/null `Results` and `Vulnerabilities` collections are accepted when explicitly present; malformed records are errors, not silently discarded.
+- `purls`, `paths`, `expired_at`, other sections, and unknown rule fields are **UNSUPPORTED**. These need tested semantics before expansion.
+- Required targets, immutable image digests, report hashes, successful producer status, timezone-aware scan timestamps, database digest, and an explicit unfiltered producer assertion.
+- All valid targets must use the same scanner/database context.
+- Relative manifest paths must stay inside the manifest directory, including resolved symlinks. Duplicate target names/report paths/metadata paths and unknown manifest policy fields are rejected.
+- Bounded inputs: manifest 1 MiB, ignore YAML 2 MiB, evidence 1 MiB, report 50 MiB. YAML aliases and depth greater than 32 are rejected; duplicate JSON/YAML keys are rejected.
+
+Compatibility is limited to the documented fixture and producer profiles. It is not certification of every Trivy version, platform, or package ecosystem. See the real-scan validation record for the exact images and outcomes.
+
+## Target manifest
+
+```yaml
 schema_version: 1
 policy:
   max_scan_age_hours: 24
@@ -97,154 +71,112 @@ targets:
     image_digest: "sha256:<actual-64-hex-digest>"
     report: scans/web.json
     metadata: scans/web.evidence.json
-  - name: worker-linux-amd64
-    image_digest: "sha256:<actual-64-hex-digest>"
-    report: scans/worker.json
-    metadata: scans/worker.evidence.json
+```
 
-Digest placeholders must be replaced with actual artifact identities. Report paths resolve relative to the manifest within an explicitly permitted input root. Duplicate targets and missing referenced files are validation failures.
+Replace the placeholder with a real digest. The manifest is the user's declaration of complete coverage; IgnoreDebt cannot discover a service omitted from it.
 
-### Required scan context
+## Scan a real public image
 
-Each report needs producer metadata recording:
+The `scan` producer supports **Trivy 0.77.0**, an immutable public image reference, and `linux/amd64` or `linux/arm64`. The local database must be provisioned first. This inspects image files; it never starts the image.
 
-- Immutable image identity and platform.
-- Report content digest.
-- Scan completion time and successful producer status.
-- Scanner version and report format.
-- Vulnerability database identity and relevant metadata.
-- Effective scan scope and filtering/suppression settings.
+```sh
+trivy --cache-dir /tmp/ignoredebt-cache image --download-db-only
+uv run ignoredebt scan \
+  --image 'docker.io/library/alpine@sha256:<actual-image-digest>' \
+  --cache-dir /tmp/ignoredebt-cache \
+  --output-dir ./scan-bundle
+uv run ignoredebt check \
+  --ignore .trivyignore.yaml --manifest scan-bundle/targets.yaml --format markdown
+```
 
-The supported producer recipe must retain the finding set needed for matching. Severity, status, ignore-file, Rego, VEX, or target-selection behavior that removes relevant evidence must be accounted for; otherwise the result is incomplete.
+Replace the digest placeholder. Use `--trivy /absolute/path/to/trivy` if necessary. `scan-bundle` must not exist. A successful bundle contains the unmodified `report.json`, `report.evidence.json`, and `targets.yaml` (JSON is valid YAML).
 
-Metadata is a producer claim, not independent proof that a scan was honest. The first version relies on a trustworthy producing workflow and does not authenticate provenance cryptographically. A report hash detects disagreement with a supplied digest; it does not identify who created the report.
+The wrapper uses an isolated environment and working directory, no user registry credentials, empty config/ignore files, all severities, vulnerability-only scanning, no VEX/Rego/status filtering, and a frozen database. It disables dependency-identification network requests with `--offline-scan`; image retrieval still needs network access. It hashes the database before/after scanning and verifies report repository identity and platform. Evaluation checks the same bindings.
 
-### Illustrative output
+This profile supports public images only. It does not verify all possible scanner coverage, image signatures, or package-detection completeness. Do not mutate the cache or input files during use. Use a separately provisioned trusted Trivy binary and database; the wrapper does not install them.
 
-The identifiers below are fictional demo labels, not real advisory IDs.
+See [real-scan validation](docs/REAL_TRIVY.md), [TODO](TODO.md), and [improvement suggestions](docs/IMPROVEMENTS.md).
 
-Rule              Verdict              Evidence
-DEMO-FINDING-A    STILL_MATCHED        worker-linux-amd64
-DEMO-FINDING-B    UNMATCHED_IN_SCOPE   no matches in 2 required targets
-DEMO-FINDING-C    UNSUPPORTED         unsupported rule scope
+## Manual producer evidence
 
-Evaluation: incomplete
-Review candidates: 1
-Exit code: 2
+`produce` hashes an existing report and records explicit user claims. It does **not** run Trivy, verify invocation flags, authenticate the producer, or recover the actual scan timestamp. Use it immediately after a successful trusted scan; do not re-date an old report to make it fresh.
 
-An incomplete overall result does not hide known matches. It blocks a clean-review claim; removal suggestions must exclude rules affected by unsupported or missing evidence.
+```sh
+uv run ignoredebt produce \
+  --report scans/web.json \
+  --image-digest 'sha256:<actual-64-hex-digest>' \
+  --platform linux/amd64 \
+  --scanner-version 'trivy 0.58.0' \
+  --db-digest 'sha256:<actual-database-digest>' \
+  --unfiltered \
+  --output scans/web.evidence.json
+```
 
-### Proposed exit codes
+`--unfiltered` asserts that the producer succeeded and retained the finding set required for review. It does not prove that claim. Missing assertion, unknown scanner version, placeholder database digest, invalid report, and an existing output file cause exit 2. There are no invented scanner/database defaults.
 
-| Code | Meaning |
-|---|---|
-| 0 | Evaluation completed with no unmatched rules requiring review. |
-| 1 | Evaluation completed and found one or more review candidates. |
-| 2 | Invalid input, execution error, unsupported required semantics, or incomplete evidence. |
+Evidence fields are `image_digest`, `platform`, `report_digest`, `completed_at`, `status`, `scanner_version`, `report_format`, `db_digest`, and `filtered_or_suppressed`. Scan timestamps more than five minutes ahead of the review clock are rejected.
 
-Code 2 takes precedence when findings and uncertainty coexist. Code 1 is a review signal; teams decide whether it should block their pipeline.
+Do not use filtered exports to conclude that an exception is stale. Severity/status filters, ignore files, Rego/VEX suppression, and target-selection exclusions can hide relevant findings. Use the controlled `scan` command for a stronger settings and image/platform binding contract. Stored metadata is still unsigned and must come from a trusted producer.
 
-## Scope and limitations
+## Verdicts and exit codes
 
-IgnoreDebt reviews exception evidence. It does not replace Trivy, discover new vulnerabilities, prove exploitability, or certify an image as secure.
+| Verdict | Meaning |
+| --- | --- |
+| `STILL_MATCHED` | A valid target still contains a matching finding. |
+| `UNMATCHED_IN_SCOPE` | No match across complete declared supported coverage. |
+| `INCOMPLETE` | Evidence is absent, stale, inconsistent, or invalid. |
+| `UNSUPPORTED` | Rule semantics are outside this prototype. |
 
-The planned MVP excludes automatic exception deletion, live registry fetching, hosted report uploads, Rego/VEX evaluation, other scanners, and unrestricted ignore-format support.
+A known match remains visible when another target is missing, but the overall evaluation is incomplete. Review candidate counts are suppressed whenever the overall evaluation is incomplete.
 
-A target omitted from the manifest cannot be discovered from its absent scan. Maintainers must review the target list itself. Scan freshness and scanner coverage also limit every result.
+Exit codes: **0** complete/no review candidates; **1** complete/one or more candidates; **2** incomplete or invalid. Exit 1 is a review signal, not a vulnerability severity score. Parser/preflight errors use a sanitized stderr message; validly parsed evaluations use the selected report format.
 
-Trivy already provides ignore and filtering mechanisms. IgnoreDebt's proposed contribution is explaining exception matches across a declared target matrix, rather than duplicating expiration reminders. See the official Trivy filtering documentation.
+## Architecture
 
-## Technology and proposed repository structure
+```text
+Ignore YAML + target manifest + reports + producer claims
+  -> bounded data-only parsers
+  -> evidence integrity, freshness, and coverage gate
+  -> supported ID matching
+  -> terminal / versioned JSON / escaped Markdown
+```
 
-The proposed stack is Python, Typer, ruamel.yaml in safe parsing mode, pytest, Ruff, and type checks for the decision core. Pin supported Python and dependency versions when bootstrapping implementation.
+Python, Typer, ruamel.yaml, pytest, Ruff, and mypy. No live network calls or automatic deletion are performed by the review command.
 
-ignoredebt/
-├── src/ignoredebt/
-│   ├── cli.py
-│   ├── models.py
-│   ├── parsers/
-│   ├── evidence.py
-│   ├── coverage.py
-│   ├── matcher.py
-│   └── reports/
-├── tests/
-│   ├── fixtures/
-│   ├── unit/
-│   ├── integration/
-│   └── golden/
-├── examples/
-├── docs/
-├── pyproject.toml
-└── README.md
+## Development
 
-This tree is a design proposal. Installation and development commands will be added after the package skeleton and dependency configuration exist. The core fixture-based demo should need neither Docker nor Trivy at runtime; generating real scan fixtures is a separate step.
+```sh
+uv sync --extra dev
+uv run mypy src
+uv run ruff check src scripts tests
+uv run ruff format --check src scripts tests
+uv run pytest
+uv build
+```
 
-## Build roadmap
+Tests cover the four fixture outcomes, unsafe parsers, stale/wrong-digest evidence, explicit producer claims, source locations, escaping, and packaged CLI behavior. CI tests Python 3.11/3.12; local results should be recorded separately from hosted CI status.
 
-Planning estimate: 30–45 focused hours, excluding time waiting for external feedback. Milestones are unchecked because implementation has not started.
+Use feature branches based on `develop`, following [TODO.md](TODO.md). Keep new matching semantics behind negative, positive, and incomplete-evidence tests.
 
-| Milestone | Deliverable | Acceptance gate | Hours |
-|---|---|---|---|
-| M0: contracts | Supported formats, evidence schema, verdicts, and four synthetic cases. | Every case has an agreed expected outcome. | 4–6 |
-| M1: ingestion | Rule/report parsing, source locations, and evidence validation. | Missing, inconsistent, or filtered evidence cannot pass. | 7–10 |
-| M2: matching | Supported rule scopes and complete-matrix checks. | Worker match prevents an incorrect removal candidate. | 8–12 |
-| M3: delivery | CLI, deterministic JSON, terminal, and Markdown reports. | Packaged CLI returns documented results and exit codes. | 6–9 |
-| M4: first release | Installation docs, producer recipe, CI example, and external trial. | Another maintainer runs the examples independently. | 5–8 |
+## Next release gates
 
-### First implementation task
+- [ ] Complete independent real-project trials beyond the public scanner regression cases.
+- [x] Add a controlled producer with explicit settings and report/manifest platform binding.
+- [ ] Expand scope matching only with tests against Trivy semantics.
+- [ ] Add authenticated producer provenance if required by users.
+- [ ] Complete an independent maintainer trial.
+- [ ] Verify package-name availability and release artifacts before publishing.
 
-Create four fixture directories before implementing the matcher:
+No PyPI, GHCR, Marketplace, or AUR publication is implied by source code or the existing local action/container definitions.
 
-1. still-matched: web is clear; worker still matches.
-2. unmatched: every required supported scan is present; none matches.
-3. incomplete: one required scan is absent.
-4. unsupported: a rule contains semantics outside the supported subset.
+## Security and limitations
 
-Each fixture needs ignore input, target manifest, scan evidence, and expected output. Keep the data synthetic, record supported scanner semantics, and use real-format advisory IDs only when testing their actual parsing behavior.
+Treat scan exports as potentially sensitive. Reports escape presentation text and avoid echoing raw parser input, but rule IDs, target names, source filenames, and diagnostic field names remain visible. Use synthetic fixtures in public issues.
 
-## Test and release checklist
+Input files must remain stable during evaluation; this prototype does not claim race-resistant verification of files being changed concurrently. Producer metadata is trusted, unsigned user input. Digest agreement establishes content integrity against those claims, not provenance, exploitability, or real-world remediation.
 
-- [ ] A matching worker keeps the rule visible even when web is clear.
-- [ ] An unmatched rule becomes a candidate only with complete relevant evidence.
-- [ ] Missing, failed, stale, wrong-digest, filtered, or incompatible scans prevent a clean result.
-- [ ] Unsupported scoped rules never become broader ID-only rules.
-- [ ] Duplicate IDs with different scopes retain separate source identities.
-- [ ] Empty reports distinguish legitimate zero findings from missing/failed production.
-- [ ] YAML tags, oversized inputs, malformed JSON, unsafe paths, and ambiguous records fail safely.
-- [ ] JSON and Markdown outputs preserve reason codes and escape untrusted text.
-- [ ] Credentials and sensitive canaries stay absent from stdout, stderr, and reports.
-- [ ] Unit, integration, golden-output, lint, and type checks pass.
-- [ ] A clean package installation runs the documented synthetic examples.
-- [ ] Supported versions, schema, limitations, and troubleshooting are documented.
-- [ ] Project naming, package availability, dependencies, and license are reviewed.
-- [ ] At least one external maintainer completes an independent trial.
-
-Do not claim these checks pass until the corresponding implementation and test evidence exist.
-
-## Intended CI integration
-
-The future consumer workflow should:
-
-1. Declare the complete expected release matrix in reviewed configuration.
-2. Produce every required scan using the supported pinned recipe.
-3. Preserve successful producer status, filtering context, and artifact bindings.
-4. Run the trusted IgnoreDebt release against the gathered evidence.
-5. Publish only the safe exception-review summary.
-
-Use base-revision policy for pull-request gating where appropriate, and surface edits to coverage policy separately. Do not run untrusted candidate code in a privileged workflow merely to generate the report.
-
-## Contributing and security
-
-Before the first release, useful contributions include supported-format fixtures, ambiguous matching cases, report wording, and evidence-contract feedback. Every new scope feature should include a positive case, negative case, and unsupported/incomplete case.
-
-Use synthetic inputs in public issues. Do not attach registry credentials or private scan reports. A dedicated private vulnerability-reporting route must be configured and documented before an implementation is published.
-
-## Future direction
-
-Potential follow-ups include additional tested Trivy scope fields, bounded review-only patch generation, and an opt-in artifact-fetching adapter. Patch generation must be bound to the original ignore-file digest and preserve surrounding content.
-
-Begin with repeat local use before considering exception ownership, team review history, other scanners, or a hosted service. Track independent successful runs, misunderstood verdicts, false review candidates, and use on a second release. Stars alone do not demonstrate that the workflow is useful.
+For a security issue, use the repository's private reporting facility if enabled; do not post private scan reports or credentials publicly.
 
 ## License
 
-License selection is pending. Apache-2.0 is a candidate for the future implementation, subject to the maintainer's choice and dependency review. This README does not grant a software license; add the chosen LICENSE file before describing a published implementation as open source.
+Apache-2.0. See [LICENSE](LICENSE).

@@ -1,68 +1,63 @@
-# IgnoreDebt — Project TODO & Release Roadmap
+# IgnoreDebt TODO and release plan
 
-## Branching Workflow
-- **`main`**: Showcase / stable releases only (`v0.1.0`, etc.).
-- **`develop`**: Integration and testing branch.
-- **`feat/<name>` / `fix/<name>`**: All new features and bug fixes branch off `develop`, are tested, and merge back into `develop`.
+Work one milestone at a time. Checked items describe implemented work; runtime verification is recorded separately in [docs/VERIFICATION.md](docs/VERIFICATION.md). Source code does not imply a registry release or production certification.
 
----
+## Completed foundation
 
-## Completed (on `develop`)
-- [x] Project skeleton (`pyproject.toml`, `src/ignoredebt/`, `tests/`).
-- [x] Core domain models (`Verdict`, `IgnoreRule`, `Manifest`, `ScanEvidence`, `Finding`, `EvaluationResult`).
-- [x] Safe-mode `.trivyignore.yaml` parser (`ruamel.yaml`), `targets.yaml` manifest validator, and Trivy JSON (`SchemaVersion: 2`) parser.
-- [x] Evidence validation (`report_digest`, `image_digest`, `status`, `report_format`, `filtered_or_suppressed`, scan freshness).
-- [x] Coverage & matching engine (`STILL_MATCHED`, `UNMATCHED_IN_SCOPE`, `INCOMPLETE`, `UNSUPPORTED`) with exit codes `0`, `1`, `2`.
-- [x] Terminal, deterministic JSON, and Markdown report renderers + Typer CLI (`ignoredebt check`).
-- [x] Four synthetic test fixtures (`still-matched`, `unmatched`, `incomplete`, `unsupported`) + integration tests.
+- [x] Python package, Typer CLI, typed decision models, and source installation.
+- [x] Four synthetic fixture outcomes: matched, unmatched, incomplete, unsupported.
+- [x] Bounded data-only readers, duplicate-key rejection, YAML alias/depth rejection.
+- [x] Evidence digest, freshness, successful status, and explicit unfiltered assertions.
+- [x] Refuse unknown rules instead of approximating PURL/path/expiry semantics.
+- [x] Actual YAML source lines and escaped terminal/Markdown reports.
+- [x] Unit, integration, and golden-output tests.
+- [x] CI type/lint/format checks, wheel build, and clean-install smoke test.
+- [x] Apache-2.0 license and working source README.
 
----
+## Current milestone: real scanner producer
 
-## Phase 1: Core Hardening
-- [ ] **`feat/unit-tests`**: Add comprehensive unit tests in `tests/unit/` for:
-  - [ ] Stale scan detection (`completed_at` older than `max_scan_age_hours`).
-  - [ ] `report_digest` mismatch and `image_digest` mismatch.
-  - [ ] `filtered_or_suppressed: true` and non-`success` producer status.
-  - [ ] Path traversal attempts in `targets.yaml` (`../` escaping manifest root).
-  - [ ] Duplicate target names and invalid `sha256` digests.
-  - [ ] Malformed JSON/YAML, oversized files, and YAML tag injection.
-  - [ ] `purls` matching and duplicate rule IDs with different scopes.
-  - [ ] Markdown escaping of untrusted text.
-- [ ] **`feat/golden-tests`**: Add golden-output tests in `tests/golden/` for terminal, JSON, and Markdown formats.
-- [ ] **`feat/evidence-generator`**: Add `ignoredebt produce` (or a standalone helper script) to wrap `trivy image --format json` and automatically generate `*.evidence.json` with exact SHA-256 digest and timestamp.
+- [x] Add `ignoredebt scan` for an immutable public container image.
+- [x] Pin a supported real producer version: Trivy 0.77.0.
+- [x] Isolate inherited scanner environment, user config, and registry credentials.
+- [x] Use explicit vulnerability scanner, all severities, empty exclusions, and frozen database.
+- [x] Bind report bytes, actual repository digest, platform, and database content digest.
+- [x] Refuse failed scans, identity mismatches, existing output, and mutable image tags.
+- [x] Add a reproducible public-image capture script and producer contract tests.
+- [x] Execute two real public-image scans and preserve full reports/provenance.
+- [x] Test matched, unmatched, missing, tampered, wrong-platform/settings/identity, and stale outcomes.
+- [x] Add an opt-in manual workflow to repeat live public-image validation.
 
----
+## P0: release gates
 
-## Phase 2: CI/CD, Packaging & Documentation
-- [ ] **`feat/ci-workflow`**: Add `.github/workflows/ci.yml`:
-  - [ ] Run `pytest`, `ruff check`, and `mypy src` on every push/PR to `develop` and `main`.
-  - [ ] Test clean package installation (`pip install .` / `uv`) against synthetic fixtures.
-- [ ] **`feat/licensing-and-docs`**:
-  - [ ] Add `LICENSE` (Apache-2.0).
-  - [ ] Update `README.md` with installation instructions (`pipx install ignoredebt`) and verified CLI examples.
-  - [ ] Add `docs/` covering supported Trivy versions, schemas, and troubleshooting.
-  - [ ] Add `examples/` with a copy-pasteable GitHub Actions consumer workflow.
-- [ ] **`feat/container-and-action`**:
-  - [ ] Add `Dockerfile` for `ghcr.io/<user>/ignoredebt`.
-  - [ ] Add `action.yml` for GitHub Marketplace.
-  - [ ] Add `.github/workflows/release.yml` to automate PyPI + GHCR publishing on version tags (`v*`).
+- [ ] Complete one independent maintainer trial on a real release matrix.
+- [ ] Pin and review dependency resolution for repeatable development/CI.
+- [ ] Audit dependencies and document advisories before a public release.
+- [ ] Review the trust contract: producer settings remain unsigned claims in stored bundles.
+- [ ] Add atomic bundle publication and race-resistant input snapshotting.
+- [ ] Exercise actual Python 3.11 and 3.12 CI and clean wheel installation.
+- [ ] Configure private vulnerability reporting and add SECURITY.md/CONTRIBUTING.md.
+- [ ] Confirm PyPI name availability and build/sign checksummed release artifacts.
 
----
+## P1: useful next improvements
 
-## Phase 3: Promote & Publish (`v0.1.0`)
-- [ ] Verify `ignoredebt` package name availability on PyPI.
-- [ ] Merge `develop` → `main` after all checks pass.
-- [ ] Tag `v0.1.0` on `main`.
-- [ ] Publish to **PyPI** (`ignoredebt`).
-- [ ] Publish container image to **GHCR** (`ghcr.io/<user>/ignoredebt:0.1.0`).
-- [ ] Publish **GitHub Action** to GitHub Marketplace.
-- [ ] Publish **AUR** package (`ignoredebt` / `python-ignoredebt` `PKGBUILD`).
-- [ ] Complete at least one independent external maintainer trial.
+- [ ] Versioned structured JSON errors for parser/preflight failures.
+- [ ] Explicit expected-platform matrix builder and missing-target diagnostics.
+- [ ] Faithful PURL/path matching checked against the pinned Trivy implementation.
+- [ ] Expiry and ownership review metadata, separate from matching verdicts.
+- [ ] Windows/macOS invocation and filesystem compatibility tests.
+- [ ] A second real scanner/platform compatibility profile with stored fixtures.
 
----
+## P2: optional features after repeat use
 
-## Future (Post-v0.1.0)
-- [ ] Additional tested Trivy scope fields (`paths`, misconfigurations, secrets).
-- [ ] Bounded review-only patch generation for `.trivyignore.yaml` (bound to original file digest).
-- [ ] Opt-in artifact-fetching adapter.
-- [ ] Homebrew tap (`brew install`).
+- [ ] Review-only patches bound to the original ignore-file digest; no auto-apply.
+- [ ] Compare complete review baselines with changed-coverage warnings.
+- [ ] SARIF output with source-linked findings and schema validation.
+- [ ] Authenticated evidence using existing signing tools.
+- [ ] Reusable trusted scan workflow, private-registry support with explicit credential design.
+- [ ] Another scanner adapter only after users request it.
+
+## Publishing and branching
+
+Use feature branches from `develop`; integrate verified increments into `develop` and `main` without rewriting history. A source merge is not a release approval. PyPI/GHCR/Marketplace/AUR publication and version tags remain separate release work.
+
+Do not build a dashboard or automatic remediation platform before repeat CLI use. See [prioritized suggestions](docs/IMPROVEMENTS.md) for rationale and acceptance evidence.

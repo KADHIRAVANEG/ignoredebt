@@ -1,0 +1,44 @@
+name: Live Trivy public-image validation
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  public-images:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - name: Install project
+        run: uv sync --extra dev
+      - name: Download and verify pinned Trivy
+        run: |
+          curl --fail --location --retry 3 --max-time 180 \
+            https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_Linux-64bit.tar.gz \
+            -o /tmp/trivy.tar.gz
+          echo 'c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6  /tmp/trivy.tar.gz' | sha256sum --check
+          mkdir -p /tmp/trivy-bin
+          tar -xzf /tmp/trivy.tar.gz -C /tmp/trivy-bin trivy
+      - name: Prepare database
+        run: /tmp/trivy-bin/trivy --cache-dir /tmp/trivy-cache image --download-db-only --no-progress
+      - name: Scan pinned public images
+        run: |
+          uv run python scripts/capture_real_scans.py \
+            --trivy /tmp/trivy-bin/trivy --cache-dir /tmp/trivy-cache \
+            --output-dir /tmp/live-trivy
+      - name: Review actual matrix
+        run: |
+          uv run ignoredebt check --ignore /tmp/live-trivy/.trivyignore.yaml \
+            --manifest /tmp/live-trivy/targets.yaml --format markdown >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: public-image-trivy-evidence
+          path: /tmp/live-trivy
+          include-hidden-files: true
+          retention-days: 7

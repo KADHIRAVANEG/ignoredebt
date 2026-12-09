@@ -24,6 +24,11 @@ def test_produce_generates_valid_evidence(tmp_path: Path) -> None:
         app,
         [
             "produce",
+            "--scanner-version",
+            "trivy 0.58.0",
+            "--db-digest",
+            "sha256:" + "a" * 64,
+            "--unfiltered",
             "--report",
             str(report),
             "--image-digest",
