@@ -1,0 +1,9 @@
+## IgnoreDebt Review
+
+- **Evaluation:** `complete`
+- **Review candidates:** `0`
+- **Targets:** `2/2` valid
+
+| Rule | Verdict | Evidence |
+|---|---|---|
+| `DEMO-FINDING-A` | `STILL_MATCHED` | worker-linux-amd64 |

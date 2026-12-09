@@ -36,7 +36,12 @@ def evaluate_rules(
         else:
             all_issues.extend(cov.issues)
 
-    coverage_complete = len(all_issues) == 0 and valid_targets == len(coverages)
+    if not coverages:
+        all_issues.append("No required target coverage supplied")
+    for cov in coverages:
+        if not cov.valid and not cov.issues:
+            all_issues.append("Invalid target coverage without diagnostic")
+    coverage_complete = bool(coverages) and not all_issues
     decisions: list[RuleDecision] = []
     unsupported_count = 0
 
@@ -53,9 +58,7 @@ def evaluate_rules(
             continue
 
         matched_targets = tuple(
-            dict.fromkeys(
-                f.target_name for f in all_findings if _rule_matches_finding(rule, f)
-            )
+            dict.fromkeys(f.target_name for f in all_findings if _rule_matches_finding(rule, f))
         )
 
         if matched_targets:

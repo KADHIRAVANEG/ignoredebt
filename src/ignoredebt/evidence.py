@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 import hashlib
-import json
+import re
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
+from ignoredebt.inputs import InputError, load_json, read_bytes
 from ignoredebt.models import ScanEvidence, TargetSpec
 
 
@@ -28,12 +29,10 @@ _REQUIRED_STR_FIELDS = (
 
 def parse_evidence(path: Path) -> ScanEvidence:
     """Parse a *.evidence.json file."""
-    if not path.is_file():
-        raise EvidenceError(f"Evidence file not found: {path}")
     try:
-        data = json.loads(path.read_text(encoding="utf-8"))
-    except (json.JSONDecodeError, UnicodeDecodeError) as exc:
-        raise EvidenceError(f"Invalid JSON in evidence {path}: {exc}") from exc
+        data = load_json(path, 1024 * 1024)
+    except InputError as exc:
+        raise EvidenceError("Invalid evidence input") from exc
 
     if not isinstance(data, dict):
         raise EvidenceError(f"Expected JSON object in {path}")
@@ -46,11 +45,20 @@ def parse_evidence(path: Path) -> ScanEvidence:
     try:
         completed_at = datetime.fromisoformat(data["completed_at"].replace("Z", "+00:00"))
     except ValueError as exc:
-        raise EvidenceError(f"Invalid completed_at timestamp in {path}: {exc}") from exc
+        raise EvidenceError("Invalid completed_at timestamp") from exc
     if completed_at.tzinfo is None:
-        completed_at = completed_at.replace(tzinfo=UTC)
+        raise EvidenceError("completed_at must include a timezone")
 
-    filtered = data.get("filtered_or_suppressed", False)
+    for key in ("image_digest", "report_digest", "db_digest"):
+        if not re.fullmatch(r"sha256:[0-9a-f]{64}", data[key]):
+            raise EvidenceError("Invalid evidence digest")
+    if not re.fullmatch(r"trivy [0-9]+\.[0-9]+\.[0-9]+", data["scanner_version"]):
+        raise EvidenceError("scanner_version must identify a Trivy release")
+    if data["db_digest"] == "sha256:" + "0" * 64:
+        raise EvidenceError("Placeholder database digest is unsupported")
+    if data["scanner_version"] != "trivy 0.58.0":
+        raise EvidenceError("Unsupported scanner version; expected trivy 0.58.0")
+    filtered = data.get("filtered_or_suppressed")
     if not isinstance(filtered, bool):
         raise EvidenceError(f"'filtered_or_suppressed' must be boolean in {path}")
 
@@ -87,19 +95,25 @@ def validate_target_evidence(
         return [f"{target.name}: {exc}"]
 
     if ev.status != "success":
-        issues.append(f"{target.name}: producer status is {ev.status!r}, expected 'success'")
+        issues.append(f"{target.name}: producer status is not success")
     if ev.report_format != "json":
-        issues.append(f"{target.name}: unsupported report_format {ev.report_format!r}")
+        issues.append(f"{target.name}: unsupported report format")
     if ev.filtered_or_suppressed:
         issues.append(f"{target.name}: report was filtered or suppressed")
     if ev.image_digest != target.image_digest:
         issues.append(f"{target.name}: image_digest mismatch between manifest and evidence")
 
-    actual_digest = f"sha256:{hashlib.sha256(target.report.read_bytes()).hexdigest()}"
+    try:
+        report_bytes = read_bytes(target.report, 50 * 1024 * 1024)
+    except InputError:
+        return [f"{target.name}: report is unreadable or exceeds size limit"]
+    actual_digest = f"sha256:{hashlib.sha256(report_bytes).hexdigest()}"
     if ev.report_digest != actual_digest:
         issues.append(f"{target.name}: report_digest does not match {target.report.name}")
 
     current = now if now is not None else datetime.now(UTC)
+    if ev.completed_at > current + timedelta(minutes=5):
+        issues.append(f"{target.name}: scan timestamp is in the future")
     max_age = timedelta(hours=max_scan_age_hours)
     if current - ev.completed_at > max_age:
         issues.append(f"{target.name}: scan is stale (older than {max_scan_age_hours}h)")

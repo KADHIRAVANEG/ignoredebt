@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from ignoredebt.evidence import validate_target_evidence
+from ignoredebt.evidence import parse_evidence, validate_target_evidence
 from ignoredebt.models import Manifest, TargetCoverage
 from ignoredebt.parsers.trivy_json import TrivyReportError, parse_trivy_report
 
@@ -15,6 +15,7 @@ def evaluate_coverage(
 ) -> list[TargetCoverage]:
     """Validate evidence and parse findings for all declared targets."""
     results: list[TargetCoverage] = []
+    contexts: set[tuple[str, str]] = set()
     for target in manifest.targets:
         issues = validate_target_evidence(
             target=target,
@@ -31,6 +32,8 @@ def evaluate_coverage(
             )
             continue
 
+        evidence = parse_evidence(target.metadata)
+        contexts.add((evidence.scanner_version, evidence.db_digest))
         try:
             findings = parse_trivy_report(target.report, target_name=target.name)
         except TrivyReportError as exc:
@@ -50,4 +53,13 @@ def evaluate_coverage(
                 findings=tuple(findings),
             )
         )
+    if len(contexts) > 1:
+        results = [
+            TargetCoverage(
+                target_name=result.target_name,
+                valid=False,
+                issues=result.issues + ("Inconsistent scanner/database contexts",),
+            )
+            for result in results
+        ]
     return results

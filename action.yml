@@ -20,11 +20,17 @@ runs:
         python-version: "3.12"
     - name: Install IgnoreDebt
       shell: bash
-      run: pip install --no-cache-dir "${{ github.action_path }}"
+      env:
+        IGNOREDEBT_ACTION_PATH: ${{ github.action_path }}
+      run: pip install --no-cache-dir "$IGNOREDEBT_ACTION_PATH"
     - name: Run IgnoreDebt check
       shell: bash
+      env:
+        IGNOREDEBT_IGNORE: ${{ inputs.ignore }}
+        IGNOREDEBT_MANIFEST: ${{ inputs.manifest }}
+        IGNOREDEBT_FORMAT: ${{ inputs.format }}
       run: |
         ignoredebt check \
-          --ignore "${{ inputs.ignore }}" \
-          --manifest "${{ inputs.manifest }}" \
-          --format "${{ inputs.format }}"
+          --ignore "$IGNOREDEBT_IGNORE" \
+          --manifest "$IGNOREDEBT_MANIFEST" \
+          --format "$IGNOREDEBT_FORMAT"

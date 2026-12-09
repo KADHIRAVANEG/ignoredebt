@@ -66,3 +66,17 @@
 - [ ] Bounded review-only patch generation for `.trivyignore.yaml` (bound to original file digest).
 - [ ] Opt-in artifact-fetching adapter.
 - [ ] Homebrew tap (`brew install`).
+
+## Current evidence-hardening increment
+
+The source checkout already had an MVP; current work builds on it rather than scaffolding a second application.
+
+- [x] Reject malformed findings, duplicate JSON/YAML keys, YAML aliases/deep nesting, and empty required coverage.
+- [x] Require explicit filter assertions and real scanner/database claims; reject future/naive timestamps.
+- [x] Preserve real YAML source lines and mark PURL/expiry semantics unsupported pending faithful matching.
+- [x] Refuse producer output overwrite; escape Markdown/terminal presentation text.
+- [x] Replace design-only README with source installation and fixed-clock demo instructions.
+- [ ] Verify real exported Trivy fixtures, full effective filter settings, and platform binding.
+- [ ] Obtain an independent maintainer trial before a public release.
+
+The earlier milestone checklist is historical and does not certify a package or registry publication.

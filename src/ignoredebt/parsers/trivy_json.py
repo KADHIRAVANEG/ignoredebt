@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 
+from ignoredebt.inputs import InputError, load_json
 from ignoredebt.models import Finding
 
 _MAX_BYTES = 50 * 1024 * 1024  # 50 MiB
@@ -16,25 +16,21 @@ class TrivyReportError(ValueError):
 
 def parse_trivy_report(path: Path, target_name: str) -> list[Finding]:
     """Parse a Trivy JSON report into normalized Finding objects."""
-    if not path.is_file():
-        raise TrivyReportError(f"Report file not found: {path}")
-    raw = path.read_bytes()
-    if len(raw) > _MAX_BYTES:
-        raise TrivyReportError(f"Report exceeds {_MAX_BYTES} bytes: {path}")
-
     try:
-        data = json.loads(raw.decode("utf-8"))
-    except (json.JSONDecodeError, UnicodeDecodeError) as exc:
-        raise TrivyReportError(f"Invalid JSON in {path}: {exc}") from exc
+        data = load_json(path, _MAX_BYTES)
+    except InputError as exc:
+        raise TrivyReportError("Invalid JSON report") from exc
 
     if not isinstance(data, dict):
         raise TrivyReportError(f"Expected JSON object in {path}")
 
     schema_version = data.get("SchemaVersion")
     if schema_version != 2:
-        raise TrivyReportError(f"Unsupported Trivy SchemaVersion {schema_version!r} in {path}")
+        raise TrivyReportError("Unsupported Trivy SchemaVersion")
 
     results = data.get("Results")
+    if "Results" not in data:
+        raise TrivyReportError("Missing Results collection")
     if results is None:
         return []
     if not isinstance(results, list):
@@ -43,17 +39,19 @@ def parse_trivy_report(path: Path, target_name: str) -> list[Finding]:
     findings: list[Finding] = []
     for res in results:
         if not isinstance(res, dict):
-            continue
+            raise TrivyReportError("Invalid result record")
         artifact_target = res.get("Target")
-        vulns = res.get("Vulnerabilities") or []
+        vulns = res.get("Vulnerabilities", [])
+        if vulns is None:
+            vulns = []
         if not isinstance(vulns, list):
-            continue
+            raise TrivyReportError("Invalid Vulnerabilities collection")
         for vuln in vulns:
             if not isinstance(vuln, dict):
-                continue
+                raise TrivyReportError("Invalid vulnerability record")
             vuln_id = vuln.get("VulnerabilityID")
-            if not isinstance(vuln_id, str) or not vuln_id:
-                continue
+            if not isinstance(vuln_id, str) or not vuln_id.strip():
+                raise TrivyReportError("Missing vulnerability identifier")
             pkg_ident = vuln.get("PkgIdentifier")
             purl = pkg_ident.get("PURL") if isinstance(pkg_ident, dict) else None
             findings.append(

@@ -12,9 +12,12 @@ from typing import Annotated
 import typer
 
 from ignoredebt.coverage import evaluate_coverage
+from ignoredebt.evidence import EvidenceError, parse_evidence
+from ignoredebt.inputs import InputError, read_bytes
 from ignoredebt.matcher import evaluate_rules
 from ignoredebt.parsers.ignore_yaml import IgnoreParseError, parse_ignore_file
 from ignoredebt.parsers.manifest import ManifestError, parse_manifest
+from ignoredebt.parsers.trivy_json import TrivyReportError, parse_trivy_report
 from ignoredebt.reports import render_json, render_markdown, render_terminal
 
 app = typer.Typer(
@@ -44,7 +47,7 @@ def check(
     ] = OutputFormat.terminal,
     now: Annotated[
         str | None,
-        typer.Option("--now", hidden=True, help="Override current UTC time (ISO-8601)."),
+        typer.Option("--now", help="Demo/test clock override (ISO-8601); omit for real reviews."),
     ] = None,
 ) -> None:
     """Evaluate ignore rules against declared scan reports."""
@@ -59,8 +62,10 @@ def check(
 
         rules = parse_ignore_file(ignore)
         parsed_manifest = parse_manifest(manifest)
-    except (IgnoreParseError, ManifestError, ValueError) as exc:
-        typer.echo(f"Error: {exc}", err=True)
+    except (IgnoreParseError, ManifestError, ValueError, OSError) as exc:
+        typer.echo(
+            "Error: invalid or unreadable input; check supported formats and paths.", err=True
+        )
         raise typer.Exit(code=2) from exc
 
     coverages = evaluate_coverage(parsed_manifest, now=current_time)
@@ -78,34 +83,49 @@ def check(
 
 @app.command()
 def produce(
+    *,
     report: Annotated[Path, typer.Option("--report", help="Path to Trivy JSON report")],
     image_digest: Annotated[str, typer.Option("--image-digest", help="Immutable image sha256")],
     output: Annotated[Path, typer.Option("--output", help="Output *.evidence.json path")],
     platform: Annotated[str, typer.Option("--platform", help="Target platform")] = "linux/amd64",
-    scanner_version: Annotated[
-        str, typer.Option("--scanner-version", help="Trivy version string")
-    ] = "trivy",
-    db_digest: Annotated[
-        str, typer.Option("--db-digest", help="Vulnerability DB digest")
-    ] = "sha256:" + "0" * 64,
+    scanner_version: Annotated[str, typer.Option("--scanner-version", help="Trivy version string")],
+    db_digest: Annotated[str, typer.Option("--db-digest", help="Vulnerability DB digest")],
+    unfiltered: Annotated[
+        bool,
+        typer.Option("--unfiltered", help="Assert successful scan without filtering/suppression"),
+    ] = False,
 ) -> None:
-    """Generate a producer *.evidence.json file for a Trivy JSON report."""
-    if not report.is_file():
-        typer.echo(f"Error: report not found: {report}", err=True)
+    """Record explicit producer claims; does not run or authenticate a scan."""
+    if not unfiltered:
+        typer.echo("Error: explicit --unfiltered producer assertion is required", err=True)
         raise typer.Exit(code=2)
+    try:
+        if report.resolve() == output.resolve() or output.exists():
+            raise ValueError("Refusing to overwrite an input or existing evidence")
+        parse_trivy_report(report, target_name="producer")
+        report_digest = f"sha256:{hashlib.sha256(read_bytes(report, 50 * 1024 * 1024)).hexdigest()}"
+        payload = {
+            "image_digest": image_digest,
+            "platform": platform,
+            "report_digest": report_digest,
+            "completed_at": datetime.now(UTC).isoformat(),
+            "status": "success",
+            "scanner_version": scanner_version,
+            "report_format": "json",
+            "db_digest": db_digest,
+            "filtered_or_suppressed": False,
+        }
+        # Validate before writing, then refuse replacement of an existing output.
+        import tempfile
 
-    report_digest = f"sha256:{hashlib.sha256(report.read_bytes()).hexdigest()}"
-    payload = {
-        "image_digest": image_digest,
-        "platform": platform,
-        "report_digest": report_digest,
-        "completed_at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "status": "success",
-        "scanner_version": scanner_version,
-        "report_format": "json",
-        "db_digest": db_digest,
-        "filtered_or_suppressed": False,
-    }
-    output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
-    typer.echo(f"Wrote evidence to {output}")
+        with tempfile.TemporaryDirectory() as directory:
+            candidate = Path(directory) / "evidence.json"
+            candidate.write_text(json.dumps(payload), encoding="utf-8")
+            parse_evidence(candidate)
+        output.parent.mkdir(parents=True, exist_ok=True)
+        with output.open("x", encoding="utf-8") as stream:
+            stream.write(json.dumps(payload, indent=2) + "\n")
+    except (InputError, EvidenceError, TrivyReportError, ValueError, OSError):
+        typer.echo("Error: invalid producer claims, report, or output path", err=True)
+        raise typer.Exit(code=2) from None
+    typer.echo("Wrote producer evidence; provenance is not authenticated.")

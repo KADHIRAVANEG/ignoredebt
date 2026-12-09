@@ -4,9 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from ruamel.yaml import YAML
-from ruamel.yaml.error import YAMLError
-
+from ignoredebt.inputs import InputError, load_yaml
 from ignoredebt.models import IgnoreRule, SourceLocation
 
 _SUPPORTED_TOP_KEYS = {"vulnerabilities"}
@@ -20,17 +18,15 @@ class IgnoreParseError(ValueError):
 
 def parse_ignore_file(path: Path) -> list[IgnoreRule]:
     """Parse a .trivyignore.yaml file into IgnoreRule objects."""
-    if not path.is_file():
-        raise IgnoreParseError(f"Ignore file not found: {path}")
-    raw = path.read_bytes()
-    if len(raw) > _MAX_BYTES:
-        raise IgnoreParseError(f"Ignore file exceeds {_MAX_BYTES} bytes: {path}")
-
-    yaml = YAML(typ="safe")
     try:
-        data = yaml.load(raw.decode("utf-8"))
-    except (YAMLError, UnicodeDecodeError) as exc:
-        raise IgnoreParseError(f"Invalid YAML in {path}: {exc}") from exc
+        data, node = load_yaml(path, _MAX_BYTES)
+    except InputError as exc:
+        raise IgnoreParseError(str(exc)) from exc
+    rule_lines: list[int] = []
+    if node is not None and isinstance(node.value, list):
+        for key_node, value_node in node.value:
+            if key_node.value == "vulnerabilities" and value_node.tag.endswith(":seq"):
+                rule_lines = [child.start_mark.line + 1 for child in value_node.value]
 
     if data is None:
         return []
@@ -59,7 +55,7 @@ def parse_ignore_file(path: Path) -> list[IgnoreRule]:
             if key not in _SUPPORTED_VULN_KEYS:
                 reasons.append(f"unsupported rule field: {key}")
 
-        purls_raw = entry.get("purls") or ()
+        purls_raw = entry.get("purls", ())
         if not isinstance(purls_raw, (list, tuple)) or not all(
             isinstance(p, str) for p in purls_raw
         ):
@@ -68,12 +64,16 @@ def parse_ignore_file(path: Path) -> list[IgnoreRule]:
         else:
             purls = tuple(purls_raw)
 
+        if "purls" in entry:
+            reasons.append("purl scope is not supported by this prototype")
+        if "expired_at" in entry:
+            reasons.append("expiry semantics are not supported by this prototype")
         statement = entry.get("statement")
         expired_at = entry.get("expired_at")
         rules.append(
             IgnoreRule(
                 id=rule_id,
-                location=SourceLocation(file=str(path), line=idx),
+                location=SourceLocation(file=path.name, line=rule_lines[idx - 1]),
                 statement=str(statement) if statement is not None else None,
                 expired_at=str(expired_at) if expired_at is not None else None,
                 purls=purls,
@@ -85,7 +85,7 @@ def parse_ignore_file(path: Path) -> list[IgnoreRule]:
         rules.append(
             IgnoreRule(
                 id=f"<{section}>",
-                location=SourceLocation(file=str(path), line=0),
+                location=SourceLocation(file=path.name, line=0),
                 unsupported_reasons=(f"unsupported ignore section: {section}",),
             )
         )

@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "evaluation": "complete",
+  "exit_code": 0,
+  "review_candidates": 0,
+  "targets": {
+    "total": 2,
+    "valid": 2,
+    "coverage_issues": []
+  },
+  "decisions": [
+    {
+      "id": "DEMO-FINDING-A",
+      "verdict": "STILL_MATCHED",
+      "matched_targets": [
+        "worker-linux-amd64"
+      ],
+      "reasons": [],
+      "source": {
+        "file": ".trivyignore.yaml",
+        "line": 2
+      }
+    }
+  ]
+}

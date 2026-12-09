@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from ignoredebt.models import EvaluationResult, RuleDecision, Verdict
+from ignoredebt.reports.safety import terminal_text
 
 
 def _evidence_text(decision: RuleDecision) -> str:
@@ -32,4 +33,7 @@ def render_terminal(result: EvaluationResult) -> str:
     lines.append(f"Evaluation: {status}")
     lines.append(f"Review candidates: {result.review_candidates}")
     lines.append(f"Exit code: {result.exit_code}")
-    return "\n".join(lines)
+    if result.coverage_issues:
+        lines.append("Coverage issues:")
+        lines.extend(result.coverage_issues)
+    return "\n".join(terminal_text(line) for line in lines)
