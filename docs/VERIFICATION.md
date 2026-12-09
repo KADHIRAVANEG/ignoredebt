@@ -1,5 +1,14 @@
 # Verification — December 9, 2026
 
+## Expiry and ownership increment
+
+- **178 pytest tests pass** locally on Python 3.12, including fixed UTC boundary/offset cases, expired-but-matched rules, incomplete-evidence precedence, scoped ownership identity, stale/ambiguous keys, unsafe metadata, and all report formats.
+- Strict mypy passes for 19 source files; Ruff lint/format and Git whitespace checks pass.
+- Source distribution and wheel build offline using cached dependencies. A fresh installed wheel, invoked from outside the checkout, shows STILL_MATCHED plus expired/overdue lifecycle flags with exit 1 in JSON, terminal, and Markdown. Input bytes remain unchanged.
+- JSON output intentionally moves to schema 2; input manifest and ownership sidecar schemas stay at 1. Golden outputs cover unchanged and lifecycle-enabled runs.
+- Expiry uses pinned Trivy source semantics (strictly after midnight UTC for date-only values); no new live image scan or authentication of owner/risk acceptance is claimed.
+- Runnable example, compatibility/migration notes, and limits are documented in [EXCEPTIONS.md](EXCEPTIONS.md). Hosted results for this increment are checked separately after pushing.
+
 ## Scoped matching increment
 
 - 122 pytest tests pass locally on Python 3.12, including 42 captured upstream-oracle comparisons, unsupported/malformed scope cases, duplicate IDs, bounded globs, and combined scopes against an actual image report.

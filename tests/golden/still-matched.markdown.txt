@@ -2,6 +2,7 @@
 
 - **Evaluation:** `complete`
 - **Review candidates:** `0`
+- **Exception reviews:** `0`
 - **Targets:** `2/2` valid
 
 | Rule | Verdict | Evidence |

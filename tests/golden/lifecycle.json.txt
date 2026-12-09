@@ -1,0 +1,42 @@
+{
+  "schema_version": 2,
+  "evaluated_at": "2026-12-05T12:30:00+00:00",
+  "evaluation": "complete",
+  "exit_code": 1,
+  "review_candidates": 0,
+  "exception_reviews": 1,
+  "targets": {
+    "total": 2,
+    "valid": 2,
+    "coverage_issues": []
+  },
+  "decisions": [
+    {
+      "id": "DEMO-FINDING-A",
+      "verdict": "STILL_MATCHED",
+      "matched_targets": [
+        "worker-linux-amd64"
+      ],
+      "reasons": [],
+      "expired_at": "2026-12-05",
+      "exception": {
+        "rule_key": "sha256:795652b0517e50700a14c2deafa9d7321212c516ce8290850c3cbf6a1e364cb7",
+        "expiry_status": "EXPIRED",
+        "ownership_status": "ASSIGNED",
+        "review_status": "OVERDUE",
+        "owner": "demo-security-team",
+        "review_by": "2026-12-04",
+        "reason": "Synthetic ownership example; not a risk acceptance decision",
+        "ticket": "DEMO-123",
+        "flags": [
+          "EXPIRED_EXCEPTION",
+          "OVERDUE_REVIEW"
+        ]
+      },
+      "source": {
+        "file": "ignore.yaml",
+        "line": 2
+      }
+    }
+  ]
+}

@@ -22,7 +22,7 @@ The controlled Trivy 0.77.0 producer and the two-image real-report regression su
 ## Features worth adding after the above
 
 1. **Extend scoped matching.** The documented PURL/basic-glob subset now has 42 observed Trivy oracle cases, combined scopes, absent-PURL behavior, and duplicate-ID tests. Next add advanced glob syntax and additional package types only with oracle evidence; see [SCOPES.md](SCOPES.md).
-2. **Expiry and exception ownership.** Show expired rules, owner, reason, and review deadline separately from evidence that a finding still matches. Expired does not mean the vulnerability is fixed.
+2. **Extend lifecycle review.** Calendar expiry, scoped ownership, reason/ticket annotations, overdue reviews, and unassigned-owner flags are implemented. Next validate due-soon reminders and renewal history with maintainers; keep expiry separate from matching. See [EXCEPTIONS.md](EXCEPTIONS.md).
 3. **Review-only patch generation.** Bind the patch to the original ignore-file digest, preserve comments, and exclude incomplete/unsupported rules. Never apply changes automatically.
 4. **Baseline comparison.** Show new review candidates since the previous complete run without hiding current unknowns or changed coverage.
 5. **SARIF output.** Add source-linked rule review findings for code scanning, with a schema validator and clear distinction between review debt and actual vulnerabilities.

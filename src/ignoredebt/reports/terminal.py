@@ -32,7 +32,26 @@ def render_terminal(result: EvaluationResult) -> str:
     status = "complete" if result.is_complete else "incomplete"
     lines.append(f"Evaluation: {status}")
     lines.append(f"Review candidates: {result.review_candidates}")
+    lines.append(f"Exception reviews: {result.exception_reviews}")
     lines.append(f"Exit code: {result.exit_code}")
+    lifecycle = [
+        d
+        for d in result.decisions
+        if d.exception and (d.rule.expired_at or d.exception.ownership_status != "NOT_TRACKED")
+    ]
+    if lifecycle:
+        lines.append("Exception lifecycle:")
+        for d in lifecycle:
+            review = d.exception
+            if review is None:
+                continue
+            lines.append(
+                f"{d.rule.id} (line {d.rule.location.line}): "
+                f"expiry={review.expiry_status} ({d.rule.expired_at or '-'}); "
+                f"owner={review.owner or '-'} ({review.ownership_status}); "
+                f"review_by={review.review_by or '-'} ({review.review_status}); "
+                f"flags={','.join(review.flags) or '-'}"
+            )
     if result.coverage_issues:
         lines.append("Coverage issues:")
         lines.extend(result.coverage_issues)

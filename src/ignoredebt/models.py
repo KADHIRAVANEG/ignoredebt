@@ -100,6 +100,21 @@ class TargetCoverage:
 
 
 @dataclass(frozen=True)
+class ExceptionReview:
+    """Lifecycle review never replaces the finding verdict."""
+
+    rule_key: str
+    expiry_status: str
+    ownership_status: str
+    review_status: str
+    owner: str | None = None
+    review_by: str | None = None
+    reason: str | None = None
+    ticket: str | None = None
+    flags: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
 class RuleDecision:
     """Evaluation decision for a single ignore rule."""
 
@@ -107,6 +122,7 @@ class RuleDecision:
     verdict: Verdict
     matched_targets: tuple[str, ...] = ()
     reasons: tuple[str, ...] = ()
+    exception: ExceptionReview | None = None
 
 
 @dataclass(frozen=True)
@@ -119,6 +135,7 @@ class EvaluationResult:
     valid_target_count: int = 0
     unsupported_rule_count: int = 0
     errors: tuple[str, ...] = field(default_factory=tuple)
+    evaluated_at: str | None = None
 
     @property
     def is_complete(self) -> bool:
@@ -136,9 +153,13 @@ class EvaluationResult:
         return sum(1 for d in self.decisions if d.verdict == Verdict.UNMATCHED_IN_SCOPE)
 
     @property
+    def exception_reviews(self) -> int:
+        return sum(bool(d.exception and d.exception.flags) for d in self.decisions)
+
+    @property
     def exit_code(self) -> int:
         if not self.is_complete:
             return 2
-        if self.review_candidates > 0:
+        if self.review_candidates > 0 or self.exception_reviews > 0:
             return 1
         return 0

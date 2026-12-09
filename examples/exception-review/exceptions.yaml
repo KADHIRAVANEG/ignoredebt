@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "exceptions": [
+    {
+      "rule_key": "sha256:795652b0517e50700a14c2deafa9d7321212c516ce8290850c3cbf6a1e364cb7",
+      "owner": "demo-security-team",
+      "review_by": "2026-12-04",
+      "reason": "Synthetic ownership example; not a risk acceptance decision",
+      "ticket": "DEMO-123"
+    }
+  ]
+}

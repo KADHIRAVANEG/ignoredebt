@@ -59,7 +59,7 @@ Coverage must still be complete before a rule can become UNMATCHED_IN_SCOPE. Kno
 
 Malformed result/package path types and malformed identifier containers invalidate the report instead of dropping findings. Unresolved relevant PURL/path semantics produce INCOMPLETE, including exit 2 and zero review candidates overall. Duplicate advisory IDs with different scopes remain separate rules identified by source line.
 
-Expiry remains unsupported in this increment; scoped support must not silently ignore `expired_at`.
+Expiry now supports the strict calendar-date profile described in [EXCEPTIONS.md](EXCEPTIONS.md). Matching stays separate from expiry: an expired rule may still match a finding.
 
 ## Verification and reproduction
 

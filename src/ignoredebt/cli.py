@@ -13,6 +13,7 @@ import typer
 
 from ignoredebt.coverage import evaluate_coverage
 from ignoredebt.evidence import EvidenceError, parse_evidence
+from ignoredebt.exceptions import parse_ownership
 from ignoredebt.inputs import InputError, read_bytes
 from ignoredebt.matcher import evaluate_rules
 from ignoredebt.parsers.ignore_yaml import IgnoreParseError, parse_ignore_file
@@ -45,6 +46,9 @@ def check(
     output_format: Annotated[
         OutputFormat, typer.Option("--format", help="Output format")
     ] = OutputFormat.terminal,
+    exceptions: Annotated[
+        Path | None, typer.Option("--exceptions", help="Optional ownership/review metadata sidecar")
+    ] = None,
     now: Annotated[
         str | None,
         typer.Option("--now", help="Demo/test clock override (ISO-8601); omit for real reviews."),
@@ -58,10 +62,11 @@ def check(
             else datetime.now(UTC)
         )
         if current_time.tzinfo is None:
-            current_time = current_time.replace(tzinfo=UTC)
+            raise ValueError("Review clock requires an explicit timezone")
 
         rules = parse_ignore_file(ignore)
         parsed_manifest = parse_manifest(manifest)
+        ownership = parse_ownership(exceptions, rules) if exceptions is not None else None
     except (IgnoreParseError, ManifestError, ValueError, OSError) as exc:
         typer.echo(
             "Error: invalid or unreadable input; check supported formats and paths.", err=True
@@ -69,7 +74,7 @@ def check(
         raise typer.Exit(code=2) from exc
 
     coverages = evaluate_coverage(parsed_manifest, now=current_time)
-    result = evaluate_rules(rules, coverages)
+    result = evaluate_rules(rules, coverages, now=current_time, ownership=ownership)
 
     if output_format == OutputFormat.json:
         typer.echo(render_json(result))

@@ -44,7 +44,9 @@ Work one milestone at a time. Checked items describe implemented work; runtime v
 - [ ] Explicit expected-platform matrix builder and missing-target diagnostics.
 - [x] PURL/path matching for the documented subset, checked against Trivy 0.77.0.
 - [ ] Extend brace/class/escaped globs and additional PURL package types with oracle tests.
-- [ ] Expiry and ownership review metadata, separate from matching verdicts.
+- [x] Calendar-date expiry and optional scoped ownership sidecar, separate from matching verdicts.
+- [x] Expired/unassigned/overdue review flags, schema-2 reports, UTC boundary and CLI tests.
+- [ ] Optional due-soon reminders and reviewed renewal history, after maintainer feedback.
 - [ ] Windows/macOS invocation and filesystem compatibility tests.
 - [ ] A second real scanner/platform compatibility profile with stored fixtures.
 

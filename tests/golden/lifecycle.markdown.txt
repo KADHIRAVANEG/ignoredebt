@@ -1,0 +1,16 @@
+## IgnoreDebt Review
+
+- **Evaluation:** `complete`
+- **Review candidates:** `0`
+- **Exception reviews:** `1`
+- **Targets:** `2/2` valid
+
+| Rule | Verdict | Evidence |
+|---|---|---|
+| `DEMO-FINDING-A` | `STILL_MATCHED` | worker-linux-amd64 |
+
+### Exception lifecycle
+
+| Rule / line | Expiry | Owner | Review deadline | Flags |
+|---|---|---|---|---|
+| DEMO-FINDING-A / 2 | EXPIRED: 2026-12-05 | demo-security-team (ASSIGNED) | 2026-12-04 (OVERDUE) | EXPIRED_EXCEPTION, OVERDUE_REVIEW |

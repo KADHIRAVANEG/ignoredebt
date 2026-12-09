@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from ignoredebt.exceptions import parse_date
 from ignoredebt.inputs import InputError, load_yaml
 from ignoredebt.models import IgnoreRule, SourceLocation
 from ignoredebt.scopes import ScopeError, parse_purl, validate_path_pattern
@@ -76,16 +77,19 @@ def parse_ignore_file(path: Path) -> list[IgnoreRule]:
                 reasons.append(f"unsupported or invalid {field} scope")
             scopes[field] = tuple(values)
 
+        expired_at = None
         if "expired_at" in entry:
-            reasons.append("expiry semantics are not supported by this prototype")
+            try:
+                expired_at = parse_date(entry["expired_at"])
+            except ValueError as exc:
+                raise IgnoreParseError("Invalid expired_at calendar date") from exc
         statement = entry.get("statement")
-        expired_at = entry.get("expired_at")
         rules.append(
             IgnoreRule(
                 id=rule_id,
                 location=SourceLocation(file=path.name, line=rule_lines[idx - 1]),
                 statement=str(statement) if statement is not None else None,
-                expired_at=str(expired_at) if expired_at is not None else None,
+                expired_at=expired_at,
                 purls=scopes["purls"],
                 paths=scopes["paths"],
                 unsupported_reasons=tuple(reasons),

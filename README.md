@@ -45,20 +45,33 @@ Replace `still-matched` in both paths to explore the other cases:
 | `incomplete` | Required worker scan absent | 2 |
 | `unsupported` | Unsupported rule scope | 2 |
 
-Add `--format json` or `--format markdown`. JSON includes schema version 1, source locations, per-rule reasons, coverage issues, and the exit code. The inputs remain unchanged.
+Add `--format json` or `--format markdown`. JSON output schema version 2 includes the evaluation clock, source locations, per-rule reasons, coverage issues, exception lifecycle metadata, and the exit code. The inputs remain unchanged.
 
 ## Supported prototype contract
 
 - `.trivyignore.yaml`: the `vulnerabilities` section with nonempty string `id` and optional `statement`.
 - Trivy JSON `SchemaVersion: 2`; legacy synthetic profile `trivy 0.58.0` and controlled real producer `trivy 0.77.0`.
 - Empty/null `Results` and `Vulnerabilities` collections are accepted when explicitly present; malformed records are errors, not silently discarded.
-- `purls` and `paths` are supported within the [documented scope profile](docs/SCOPES.md). `expired_at`, other sections, and unknown rule fields remain **UNSUPPORTED**.
+- `purls` and `paths` are supported within the [documented scope profile](docs/SCOPES.md). `expired_at` supports strict calendar dates; other sections and unknown rule fields remain **UNSUPPORTED**.
 - Required targets, immutable image digests, report hashes, successful producer status, timezone-aware scan timestamps, database digest, and an explicit unfiltered producer assertion.
 - All valid targets must use the same scanner/database context.
 - Relative manifest paths must stay inside the manifest directory, including resolved symlinks. Duplicate target names/report paths/metadata paths and unknown manifest policy fields are rejected.
 - Bounded inputs: manifest 1 MiB, ignore YAML 2 MiB, evidence 1 MiB, report 50 MiB. YAML aliases and depth greater than 32 are rejected; duplicate JSON/YAML keys are rejected.
 
 Compatibility is limited to the documented fixture and producer profiles. It is not certification of every Trivy version, platform, or package ecosystem. See the real-scan validation record for the exact images and outcomes.
+
+## Expiry and ownership review
+
+IgnoreDebt reports expired exceptions and overdue ownership reviews separately from scanner matching. An expired rule can still be `STILL_MATCHED`; expiry does not prove remediation.
+
+```sh
+uv run ignoredebt check --ignore .trivyignore.yaml --manifest targets.yaml \
+  --exceptions exceptions.yaml --format markdown
+```
+
+The optional sidecar assigns user/team slugs to stable advisory-and-scope keys, with review dates, reason, and ticket metadata. Date-only expiry is at the **start of the date in UTC**, with Trivy's strict-before boundary. See [the format, migration notes, and runnable example](docs/EXCEPTIONS.md).
+
+Without a sidecar, missing owners are not flagged. With one, expired, unassigned, or overdue exceptions require review. JSON schema is now **2**; input manifest/sidecar schemas remain **1**.
 
 ## Target manifest
 
@@ -129,7 +142,7 @@ Do not use filtered exports to conclude that an exception is stale. Severity/sta
 
 A known match remains visible when another target is missing, but the overall evaluation is incomplete. Review candidate counts are suppressed whenever the overall evaluation is incomplete.
 
-Exit codes: **0** complete/no review candidates; **1** complete/one or more candidates; **2** incomplete or invalid. Exit 1 is a review signal, not a vulnerability severity score. Parser/preflight errors use a sanitized stderr message; validly parsed evaluations use the selected report format.
+Exit codes: **0** complete/no unmatched or lifecycle review issues; **1** complete/one or more unmatched candidates or lifecycle issues; **2** incomplete or invalid. Exit 1 is a review signal, not a vulnerability severity score. Parser/preflight errors use a sanitized stderr message; validly parsed evaluations use the selected report format.
 
 ## Architecture
 

@@ -1,0 +1,4 @@
+vulnerabilities:
+  - id: DEMO-FINDING-A
+    expired_at: 2026-12-05
+    statement: Synthetic exception awaiting review

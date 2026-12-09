@@ -1,8 +1,10 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
+  "evaluated_at": "2026-12-05T12:30:00+00:00",
   "evaluation": "complete",
   "exit_code": 0,
   "review_candidates": 0,
+  "exception_reviews": 0,
   "targets": {
     "total": 2,
     "valid": 2,
@@ -16,6 +18,18 @@
         "worker-linux-amd64"
       ],
       "reasons": [],
+      "expired_at": null,
+      "exception": {
+        "rule_key": "sha256:795652b0517e50700a14c2deafa9d7321212c516ce8290850c3cbf6a1e364cb7",
+        "expiry_status": "NO_EXPIRY",
+        "ownership_status": "NOT_TRACKED",
+        "review_status": "NOT_SCHEDULED",
+        "owner": null,
+        "review_by": null,
+        "reason": null,
+        "ticket": null,
+        "flags": []
+      },
       "source": {
         "file": ".trivyignore.yaml",
         "line": 2

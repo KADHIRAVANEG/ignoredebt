@@ -1,0 +1,9 @@
+Rule            Verdict        Evidence
+DEMO-FINDING-A  STILL_MATCHED  worker-linux-amd64
+
+Evaluation: complete
+Review candidates: 0
+Exception reviews: 1
+Exit code: 1
+Exception lifecycle:
+DEMO-FINDING-A (line 2): expiry=EXPIRED (2026-12-05); owner=demo-security-team (ASSIGNED); review_by=2026-12-04 (OVERDUE); flags=EXPIRED_EXCEPTION,OVERDUE_REVIEW
