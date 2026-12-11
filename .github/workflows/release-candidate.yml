@@ -1,0 +1,151 @@
+name: Signed release candidate (no publication)
+
+on:
+  workflow_dispatch:
+    inputs:
+      expected_sha:
+        description: 'Full 40-character SHA of main selected for this run'
+        required: true
+        type: string
+      mode:
+        description: 'signed requires GitHub attestation availability; validate-only stays unsigned'
+        required: true
+        default: signed
+        type: choice
+        options: [signed, validate-only]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-candidate
+  cancel-in-progress: false
+
+env:
+  EXPECTED_SHA: ${{ inputs.expected_sha }}
+  CANDIDATE_MODE: ${{ inputs.mode }}
+
+jobs:
+  build:
+    if: github.repository == 'KADHIRAVANEG/ignoredebt' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      artifact_id: ${{ steps.upload.outputs.artifact-id }}
+      manifest_digest: ${{ steps.binding.outputs.manifest_digest }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Validate dispatch identity before installing dependencies
+        run: python3 scripts/release_candidate.py guard
+      - uses: astral-sh/setup-uv@e58605a9b6da7c637471fab8847a5e5a6b8df081 # v5
+        with:
+          version: '0.13.1'
+          python-version: '3.12'
+          enable-cache: false
+      - name: Install frozen build and test dependencies
+        run: uv sync --frozen --extra dev
+      - name: Check candidate source
+        run: |
+          uv run --frozen pytest
+          uv run --frozen ruff check src scripts tests
+          uv run --frozen ruff format --check src scripts tests
+          uv run --frozen mypy src
+          uv run --frozen mypy --strict scripts/release_candidate.py
+          uv export --frozen --no-dev --no-emit-project --quiet -o requirements/runtime.txt
+          uv export --frozen --all-extras --no-emit-project --quiet -o requirements/development.txt
+          git diff --exit-code -- requirements
+          uvx --from pip-audit==2.10.1 pip-audit --disable-pip --no-deps -r requirements/development.txt
+      - name: Lint GitHub workflows
+        run: |
+          curl --fail --silent --show-error --location --retry 3 --max-time 120 \
+            https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz \
+            -o "$RUNNER_TEMP/actionlint.tar.gz"
+          echo "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  $RUNNER_TEMP/actionlint.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/actionlint.tar.gz" -C "$RUNNER_TEMP" actionlint
+          "$RUNNER_TEMP/actionlint" -shellcheck= .github/workflows/*.yml
+
+      - name: Build new distributions and bind their bytes to this run
+        run: |
+          test ! -e dist
+          uv build --no-build-isolation --no-create-gitignore
+          python3 scripts/release_candidate.py prepare
+      - name: Clean installation outside the checkout
+        run: |
+          uv venv "$RUNNER_TEMP/candidate-venv"
+          uv pip install --python "$RUNNER_TEMP/candidate-venv/bin/python" --require-hashes -r requirements/runtime.txt
+          uv pip install --python "$RUNNER_TEMP/candidate-venv/bin/python" --no-deps dist/*.whl
+          cd "$RUNNER_TEMP"
+          "$RUNNER_TEMP/candidate-venv/bin/ignoredebt" --help
+      - name: Validate candidate after installation
+        run: python3 scripts/release_candidate.py validate
+      - name: Bind manifest digest to the build job output
+        id: binding
+        run: |
+          python3 -c 'from pathlib import Path; import hashlib; print("manifest_digest=" + hashlib.sha256(Path("dist/candidate.json").read_bytes()).hexdigest())' >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        id: upload
+        with:
+          name: unsigned-candidate-${{ github.run_id }}-${{ github.run_attempt }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Describe validate-only output
+        if: inputs.mode == 'validate-only'
+        run: echo 'Validation passed. Artifacts are UNSIGNED. No release was published.' >> "$GITHUB_STEP_SUMMARY"
+
+  sign:
+    needs: build
+    env:
+      EXPECTED_MANIFEST_DIGEST: ${{ needs.build.outputs.manifest_digest }}
+    if: inputs.mode == 'signed' && github.repository == 'KADHIRAVANEG/ignoredebt' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Revalidate signing identity
+        run: python3 scripts/release_candidate.py guard
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          artifact-ids: ${{ needs.build.outputs.artifact_id }}
+          merge-multiple: true
+          path: dist
+      - name: Validate exact build artifact before signing
+        run: python3 scripts/release_candidate.py validate-transfer
+      - name: Attest distributions, manifest, and checksums
+        id: attest
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4
+        with:
+          subject-path: dist/*
+          push-to-registry: false
+          create-storage-record: false
+      - name: Verify signatures, identity, source commit, and tamper rejection
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUNDLE_PATH: ${{ steps.attest.outputs.bundle-path }}
+        run: |
+          cp -- "$BUNDLE_PATH" "$RUNNER_TEMP/provenance.sigstore.json"
+          python3 scripts/release_candidate.py verify --bundle "$RUNNER_TEMP/provenance.sigstore.json" > "$RUNNER_TEMP/verification.json"
+      - name: Assemble verified candidate for download
+        run: |
+          mkdir "$RUNNER_TEMP/signed-candidate"
+          cp -- dist/* "$RUNNER_TEMP/signed-candidate/"
+          cp -- "$RUNNER_TEMP/provenance.sigstore.json" "$RUNNER_TEMP/verification.json" "$RUNNER_TEMP/signed-candidate/"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: verified-signed-candidate-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/signed-candidate
+          if-no-files-found: error
+          retention-days: 14
+      - name: Describe verified candidate
+        run: echo 'Signatures and tamper rejection verified. No tag, release, or package was published.' >> "$GITHUB_STEP_SUMMARY"

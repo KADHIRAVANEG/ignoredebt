@@ -19,3 +19,7 @@ Run controlled scans in an isolated, unprivileged worker with trusted Trivy bina
 ## Dependency response
 
 Development and CI use `uv.lock` with frozen sync. Exported hash-pinned runtime/development requirements support isolated installation and audit. CI audits the exported full dependency set and fails on reported advisories or audit failure. The [dated audit](docs/audits/2026-12-11/README.md) records its scope and unassessed criteria. An audit is a point-in-time check, not a security guarantee.
+
+## Candidate artifact signing
+
+The manual candidate workflow uses GitHub Actions OIDC and GitHub attestations, with signing permissions confined to a separate job that never installs candidate packages. It pins the source SHA, workflow identity, and artifact transfer to the current run. Signature verification and a modified-copy negative check must pass before an artifact is labeled verified signed. Validate-only output is unsigned. See [release verification](docs/RELEASING.md) for identity constraints, service availability, and the independent verification procedure. Artifact signatures do not authenticate imported scan evidence or certify application security.

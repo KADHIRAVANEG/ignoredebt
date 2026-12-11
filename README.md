@@ -204,3 +204,5 @@ Apache-2.0. See [LICENSE](LICENSE).
 ## Contributing and security
 
 See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), the [trust contract](docs/TRUST.md), [dependency audit](docs/audits/2026-12-11/README.md), and [artifact verification](docs/RELEASING.md). Release gates remain tracked in [TODO.md](TODO.md).
+
+Before a public release, complete the [independent maintainer trial](docs/MAINTAINER_TRIAL.md). The [manual signed-candidate workflow](docs/RELEASING.md#manual-signed-candidate-workflow--no-publication) prepares and verifies artifacts without publishing a release; its validate-only mode stays unsigned.

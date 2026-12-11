@@ -29,7 +29,8 @@ Work one milestone at a time. Checked items describe implemented work; runtime v
 
 ## P0: release gates
 
-- [ ] Complete one independent maintainer trial on a real release matrix.
+- [x] Prepare the [independent maintainer checklist](docs/MAINTAINER_TRIAL.md) and an uncompleted report template.
+- [ ] Complete one independent maintainer trial on a real release matrix and record participant confirmation.
 - [x] Pin and review dependency resolution for repeatable development/CI.
 - [x] Audit dependencies and document advisories before a public release.
 - [x] Review the trust contract: producer settings remain unsigned claims in stored bundles.
@@ -38,7 +39,8 @@ Work one milestone at a time. Checked items describe implemented work; runtime v
 - [x] Add SECURITY.md/CONTRIBUTING.md and document current private-repository reporting limits.
 - [ ] Establish a monitored external private reporting route before public release (GitHub reporting requires a public repository).
 - [x] Check PyPI name endpoint (404 on December 11, 2026) and build/checksum release candidates.
-- [ ] Sign and verify release artifacts using an owner-selected identity before publication.
+- [x] Implement a manual signed-candidate workflow using the repository GitHub Actions identity, strict verification, and a separate unsigned rehearsal mode.
+- [ ] Complete a real signed run and independent artifact/tamper verification before publication; private-repository attestation availability remains an external prerequisite.
 
 ## P1: useful next improvements
 

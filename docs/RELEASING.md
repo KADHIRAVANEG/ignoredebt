@@ -19,8 +19,68 @@ uvx --from pip-audit==2.10.1 pip-audit --disable-pip --no-deps -r requirements/d
 
 Use an unused virtual-environment path. Build isolation is disabled intentionally: the frozen development environment contains the exact Hatchling build backend and its locked dependencies. Published wheel metadata retains compatible version ranges, so ordinary `pip install .` does not reproduce the reviewed lock. CI, the composite action, and the Docker build install hash-pinned exports before installing the project without dependency resolution.
 
-CI retains the wheel, source archive, and SHA256SUMS as downloadable artifacts after tests pass. Checksums bind downloaded bytes only when the checksum itself is trusted; they do not authenticate a maintainer. Before publication, select an owner-controlled signing/attestation identity, generate and verify provenance with that identity, and document verification instructions. Do not substitute an ephemeral local key for release authentication.
+CI retains the wheel, source archive, and SHA256SUMS as downloadable artifacts after tests pass. Checksums bind downloaded bytes only when the checksum itself is trusted; they do not authenticate a maintainer. The manual candidate workflow below uses this repository's GitHub Actions identity. Before publication, complete a real signed run and independently verify its provenance. Do not substitute an ephemeral local key for release authentication.
 
 The PyPI project-name endpoint is checked in the dated verification record. A 404 indicates no visible project at check time; it does not reserve a name or guarantee permission to publish. Recheck immediately before a separately authorized release.
 
 Remaining gates: independent real-matrix maintainer trial, a monitored external private vulnerability-reporting route before making the project public, authenticated producer evidence if required by the deployment, and signed release artifacts. No version tag, PyPI package, container registry release, or Marketplace listing is created by these checks.
+
+## Manual signed candidate workflow — no publication
+
+The [release-candidate workflow](../.github/workflows/release-candidate.yml) uses the repository's GitHub Actions OIDC identity and Sigstore-backed GitHub attestations. It does not create Git tags, GitHub releases, PyPI/GHCR uploads, or Marketplace listings. It uploads short-lived workflow artifacts only. Attestation creation itself registers signed provenance with GitHub; it is not a package release. For public repositories the signing infrastructure also records transparency information publicly.
+
+The workflow runs only by manual dispatch on `main`. Supply the full SHA that `main` will resolve to when the run starts; a mismatch aborts rather than signing a different commit. For example, resolve and review the current main SHA, then replace `REVIEWED_MAIN_SHA`:
+
+```sh
+gh workflow run release-candidate.yml \
+  --repo KADHIRAVANEG/ignoredebt --ref main \
+  -f expected_sha=REVIEWED_MAIN_SHA -f mode=validate-only
+```
+
+`validate-only` runs frozen installation, tests, lint, strict types, dependency auditing, export checks, a fresh build, candidate validation, and clean wheel installation. Its `unsigned-candidate-RUN_ID-ATTEMPT` artifact is explicitly UNSIGNED and cannot close the signing gate. Signing is never attempted in this mode. Download it for inspection; do not distribute it as a verified signed release.
+
+Once GitHub attestation availability is established, use:
+
+```sh
+gh workflow run release-candidate.yml \
+  --repo KADHIRAVANEG/ignoredebt --ref main \
+  -f expected_sha=REVIEWED_MAIN_SHA -f mode=signed
+```
+
+The `signed` mode is the default. Signing runs on a separate fresh hosted runner after the build succeeds. That job installs no candidate package or third-party Python dependencies. It downloads only the immutable artifact ID emitted by the current run's build job. The manifest digest is also passed directly through the build job output and checked before signing, so a substituted bundle cannot authenticate itself by recomputing its own manifest/checksums. Canonical manifest and checksum validation reject extra/missing files, different source/run identities, altered bytes, unsupported names, special files, and symlinks. An unsigned manifest and checksums alone do not authenticate an artifact.
+
+The build job has only `contents: read`. Only the signing job receives `id-token: write` and `attestations: write`, plus read permissions. Both check out the workflow's exact source SHA without persisted Git credentials. Actions are pinned to full commit SHAs. Dispatch values enter the shell via environment variables and are validated as data. There is no arbitrary checkout ref, external artifact run ID, package publishing credential, or `contents: write` permission.
+
+GitHub signs all four subjects: wheel, source archive, `candidate.json`, and `SHA256SUMS`. Verification requires the exact repository, signer workflow/certificate identity, source ref, source SHA, signer SHA, OIDC issuer, SLSA provenance predicate, and hosted runner policy. The verifier also tests a modified artifact copy and fails if it is accepted. Only after all these checks does the workflow upload `verified-signed-candidate-RUN_ID-ATTEMPT`, containing those four files, `provenance.sigstore.json`, and `verification.json`. Artifacts expire after 14 days; retain approved candidate files separately if needed for a later authorized release.
+
+GitHub CLI must support `--source-digest`, `--source-ref`, and `--signer-digest`. Older versions are refused; constraints are never silently removed. A signing-service, permission, verification, or tamper-control failure stops the signed job. The separately retained unsigned build artifact remains unsigned after such a failure.
+
+### Verify downloaded candidates independently
+
+Use a recent GitHub CLI with the required flags. Obtain the expected full SHA from a separately reviewed maintainer reference; do not trust only the candidate's self-reported SHA. Set `candidate_sha` accordingly, change into the downloaded signed-candidate directory, and verify each subject with the bundled attestation:
+
+```sh
+candidate_sha=REVIEWED_MAIN_SHA
+for candidate_file in ignoredebt-*.whl ignoredebt-*.tar.gz candidate.json SHA256SUMS; do
+  gh attestation verify "$candidate_file" \
+    --repo KADHIRAVANEG/ignoredebt \
+    --signer-workflow KADHIRAVANEG/ignoredebt/.github/workflows/release-candidate.yml \
+    --cert-identity https://github.com/KADHIRAVANEG/ignoredebt/.github/workflows/release-candidate.yml@refs/heads/main \
+    --source-ref refs/heads/main \
+    --source-digest "$candidate_sha" --signer-digest "$candidate_sha" \
+    --cert-oidc-issuer https://token.actions.githubusercontent.com \
+    --predicate-type https://slsa.dev/provenance/v1 \
+    --deny-self-hosted-runners --bundle provenance.sigstore.json || exit 1
+done
+sha256sum --check SHA256SUMS
+```
+
+The bundle carries signatures; `verification.json` is a workflow record, not a substitute for independent cryptographic verification. Bundled verification checks identities recorded at signing time and does not establish present ownership after a repository rename. For current-repository attestation lookup, omit `--bundle` and use GitHub's API. A checksum check alone is insufficient if an attacker replaced both files and checksums. Do not install artifacts until provenance and checksums pass.
+
+### Availability and remaining gates
+
+[GitHub artifact attestations](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations) are available for public repositories on current plans; private/internal repositories require Enterprise Cloud. IgnoreDebt remains private. This change does not upgrade an account, change visibility, enable a new reporting channel, or publish a release. Use validate-only for the current private-repository rehearsal unless an eligible plan is confirmed. A successful validate-only run and mocked verifier tests do not demonstrate real signing.
+
+The signing gate closes only after an actual `signed` run succeeds and an independent download verifies against the reviewed commit, including rejection of a modified artifact. Record that run and verification evidence in VERIFICATION.md. Complete [the independent maintainer trial](MAINTAINER_TRIAL.md) and the monitored private-reporting gate separately. Signing release distributions does not authenticate imported Trivy scan evidence.
+
+Reference: [GitHub CLI verification policy flags](https://cli.github.com/manual/gh_attestation_verify). PyPI Trusted Publishing remains separate, unconfigured publication work.

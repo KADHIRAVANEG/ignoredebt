@@ -1,6 +1,17 @@
 # Verification — December 9, 2026
 
 
+## Signed-candidate workflow and trial preparation — December 11, 2026
+
+- Added an independent maintainer trial checklist and an explicitly NOT STARTED report template. No participant or trial outcome is invented; the adoption gate stays open.
+- Added a manual main-only candidate workflow with an exact expected source SHA. Build and signing use separate runners and permissions; only signing receives OIDC/attestation write permission. No publication or tag step exists.
+- Candidate validation binds exact distribution files, canonical manifest/checksums, repository, source SHA, workflow ref, run ID, and attempt. Same-run immutable artifact-ID selection and a manifest digest carried independently through job outputs protect the transfer to signing.
+- Signed mode attests all four subjects and delegates cryptographic checking to GitHub CLI with exact workflow/certificate, source/signer SHA, source ref, issuer, predicate, and hosted-runner constraints. A modified-copy negative control must fail. Older CLI versions lacking commit/ref constraints are rejected.
+- 300 tests pass locally, including 47 release-policy tests covering input injection, context substitution, missing/extra/special files, tampering, recomputed manifests/checksums, transfer substitution, verifier errors/timeouts, and unsigned-mode restrictions. Verifier unit tests mock gh; they do not establish real cryptographic signing.
+- Ruff lint/format, strict mypy for source and the new standard-library helper, actionlint 1.7.12 workflow schema/expression checks, and Git whitespace checks pass. actionlint is checksum-pinned in CI and candidate builds; its optional shellcheck integration is disabled.
+- Actual GitHub signing remains subject to private-repository plan availability. No account/visibility change, tag, release, or package publication is part of this increment. A validate-only hosted rehearsal is recorded after pushing; it does not close the signed-artifact gate.
+
+
 ## Production-readiness increment — December 11, 2026
 
 - 253 tests pass locally on Python 3.12.15. New tests cover cached input bytes, mid-read changes, same-byte rewrites and replacements, special files, symlinked parents, aggregate limits, context cleanup, and rejection of a success report after concurrent source modification.
