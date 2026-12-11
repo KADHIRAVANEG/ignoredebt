@@ -13,7 +13,10 @@
 - The PyPI name endpoint returned HTTP 404; no name was reserved. GitHub private vulnerability reporting returned HTTP 404 for the private repository. SECURITY.md documents the current collaborator route and requires a monitored private contact before public release.
 - This increment builds checksummed artifacts but does not sign/publish them, reserve a signing identity, change visibility, or claim an independent maintainer trial. Linux filesystem support is explicit. See [TRUST.md](TRUST.md) and [RELEASING.md](RELEASING.md).
 
-Hosted CI and a fresh manual public-image workflow are checked after the source push; their final outcomes are recorded separately.
+Hosted verification for implementation commit `79be6d0817344322bbf617d56c032b5f43c9f7f1`:
+
+- [Main CI run 48758655711](https://github.com/KADHIRAVANEG/ignoredebt/actions/runs/48758655711) and [develop CI run 48758651569](https://github.com/KADHIRAVANEG/ignoredebt/actions/runs/48758651569) passed on Python 3.11 and 3.12, including frozen export checks, dependency audits, checksums, clean installation, and uploaded release candidates.
+- [Live Trivy run 48758656482](https://github.com/KADHIRAVANEG/ignoredebt/actions/runs/48758656482) passed: checksum-verified Trivy 0.77.0, all 42 oracle comparisons, fresh database preparation, both pinned public Alpine image scans, complete matrix review, and uploaded full evidence. Older/current images reported 22/14 unique advisory IDs. The downloaded bundles also passed clean-wheel reviews outside the checkout: full matrix exit 0, current-only matrix exit 1 for CVE-2022-48174. Image/database/report identities are retained in [live-verification.json](audits/2026-12-11/live-verification.json). Hosted raw artifacts expire after seven days; existing committed real fixtures remain available for offline regression tests.
 
 ## Review-only patch increment
 

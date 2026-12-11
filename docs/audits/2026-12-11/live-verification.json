@@ -1,0 +1,79 @@
+{
+  "source_commit": "79be6d0817344322bbf617d56c032b5f43c9f7f1",
+  "workflow_run": 48758656482,
+  "capture": {
+    "scanner_version": "0.77.0",
+    "platform": "linux/amd64",
+    "images": {
+      "old": "docker.io/library/alpine@sha256:02bb6f428431fbc2809c5d1b41eab5a68350194fb508869a33cb1af4444c9b11",
+      "current": "docker.io/library/alpine@sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f"
+    },
+    "selected_finding": "CVE-2022-48174",
+    "old_findings": 22,
+    "current_findings": 14,
+    "clock": "2026-12-11T09:55:53.388044+00:00",
+    "note": "Full raw scanner reports. No finding records are fabricated or removed."
+  },
+  "evidence": {
+    "old": {
+      "image_digest": "sha256:02bb6f428431fbc2809c5d1b41eab5a68350194fb508869a33cb1af4444c9b11",
+      "platform": "linux/amd64",
+      "report_digest": "sha256:564063fa9db93ba333b5e41de79d4cb74458471402e836589416b2ef8aa84c95",
+      "completed_at": "2026-12-11T09:55:53.388044+00:00",
+      "status": "success",
+      "scanner_version": "trivy 0.77.0",
+      "report_format": "json",
+      "db_digest": "sha256:432099b4d195ac132386e795b2acacece2e47a31019bdc32c72c7674192464d7",
+      "filtered_or_suppressed": false,
+      "producer_profile": "trivy-image-unfiltered-v1",
+      "scan_settings": {
+        "scanners": [
+          "vuln"
+        ],
+        "all_severities": true,
+        "ignore_unfixed": false,
+        "ignore_status": [],
+        "ignorefile": "empty",
+        "ignore_policy": "disabled",
+        "vex": [],
+        "skip_files": [],
+        "skip_dirs": [],
+        "config": "empty",
+        "environment": "isolated",
+        "offline_scan": true
+      }
+    },
+    "current": {
+      "image_digest": "sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f",
+      "platform": "linux/amd64",
+      "report_digest": "sha256:7e01965c7c21ccd3b1300e4fec9128fa66a1e1e17be38b397d9354d244eb7aff",
+      "completed_at": "2026-12-11T09:55:56.908149+00:00",
+      "status": "success",
+      "scanner_version": "trivy 0.77.0",
+      "report_format": "json",
+      "db_digest": "sha256:432099b4d195ac132386e795b2acacece2e47a31019bdc32c72c7674192464d7",
+      "filtered_or_suppressed": false,
+      "producer_profile": "trivy-image-unfiltered-v1",
+      "scan_settings": {
+        "scanners": [
+          "vuln"
+        ],
+        "all_severities": true,
+        "ignore_unfixed": false,
+        "ignore_status": [],
+        "ignorefile": "empty",
+        "ignore_policy": "disabled",
+        "vex": [],
+        "skip_files": [],
+        "skip_dirs": [],
+        "config": "empty",
+        "environment": "isolated",
+        "offline_scan": true
+      }
+    }
+  },
+  "clean_wheel_review_exits": {
+    "complete_matrix": 0,
+    "current_image_only": 1
+  }
+}
