@@ -12,8 +12,9 @@ from typing import Annotated
 import typer
 
 from ignoredebt.coverage import evaluate_coverage
-from ignoredebt.evidence import EvidenceError, parse_evidence
+from ignoredebt.evidence import EvidenceError, parse_evidence_data
 from ignoredebt.exceptions import parse_ownership
+from ignoredebt.filesystem import publish_file, stable_inputs, verify_inputs
 from ignoredebt.inputs import InputError, read_bytes
 from ignoredebt.matcher import evaluate_rules
 from ignoredebt.parsers.ignore_yaml import IgnoreParseError, parse_ignore_file
@@ -64,17 +65,17 @@ def check(
         if current_time.tzinfo is None:
             raise ValueError("Review clock requires an explicit timezone")
 
-        rules = parse_ignore_file(ignore)
-        parsed_manifest = parse_manifest(manifest)
-        ownership = parse_ownership(exceptions, rules) if exceptions is not None else None
+        with stable_inputs():
+            rules = parse_ignore_file(ignore)
+            parsed_manifest = parse_manifest(manifest)
+            ownership = parse_ownership(exceptions, rules) if exceptions is not None else None
+            coverages = evaluate_coverage(parsed_manifest, now=current_time)
+            result = evaluate_rules(rules, coverages, now=current_time, ownership=ownership)
     except (IgnoreParseError, ManifestError, ValueError, OSError) as exc:
         typer.echo(
             "Error: invalid or unreadable input; check supported formats and paths.", err=True
         )
         raise typer.Exit(code=2) from exc
-
-    coverages = evaluate_coverage(parsed_manifest, now=current_time)
-    result = evaluate_rules(rules, coverages, now=current_time, ownership=ownership)
 
     if output_format == OutputFormat.json:
         typer.echo(render_json(result))
@@ -105,31 +106,27 @@ def produce(
         typer.echo("Error: explicit --unfiltered producer assertion is required", err=True)
         raise typer.Exit(code=2)
     try:
-        if report.resolve() == output.resolve() or output.exists():
-            raise ValueError("Refusing to overwrite an input or existing evidence")
-        parse_trivy_report(report, target_name="producer")
-        report_digest = f"sha256:{hashlib.sha256(read_bytes(report, 50 * 1024 * 1024)).hexdigest()}"
-        payload = {
-            "image_digest": image_digest,
-            "platform": platform,
-            "report_digest": report_digest,
-            "completed_at": datetime.now(UTC).isoformat(),
-            "status": "success",
-            "scanner_version": scanner_version,
-            "report_format": "json",
-            "db_digest": db_digest,
-            "filtered_or_suppressed": False,
-        }
-        # Validate before writing, then refuse replacement of an existing output.
-        import tempfile
-
-        with tempfile.TemporaryDirectory() as directory:
-            candidate = Path(directory) / "evidence.json"
-            candidate.write_text(json.dumps(payload), encoding="utf-8")
-            parse_evidence(candidate)
-        output.parent.mkdir(parents=True, exist_ok=True)
-        with output.open("x", encoding="utf-8") as stream:
-            stream.write(json.dumps(payload, indent=2) + "\n")
+        with stable_inputs():
+            if report.resolve() == output.resolve() or output.exists():
+                raise ValueError("Refusing to overwrite an input or existing evidence")
+            parse_trivy_report(report, target_name="producer")
+            report_digest = (
+                f"sha256:{hashlib.sha256(read_bytes(report, 50 * 1024 * 1024)).hexdigest()}"
+            )
+            payload = {
+                "image_digest": image_digest,
+                "platform": platform,
+                "report_digest": report_digest,
+                "completed_at": datetime.now(UTC).isoformat(),
+                "status": "success",
+                "scanner_version": scanner_version,
+                "report_format": "json",
+                "db_digest": db_digest,
+                "filtered_or_suppressed": False,
+            }
+            parse_evidence_data(payload)
+            verify_inputs()
+            publish_file(output, (json.dumps(payload, indent=2) + "\n").encode())
     except (InputError, EvidenceError, TrivyReportError, ValueError, OSError):
         typer.echo("Error: invalid producer claims, report, or output path", err=True)
         raise typer.Exit(code=2) from None

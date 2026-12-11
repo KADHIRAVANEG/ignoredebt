@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import re
 from pathlib import Path
 
@@ -21,8 +22,8 @@ def _resolve_safe_path(root: Path, rel: str, label: str) -> Path:
         raise ManifestError(f"Empty {label} path")
     if Path(rel).is_absolute():
         raise ManifestError("Absolute input paths are unsupported")
-    candidate = (root / rel).resolve()
-    root_resolved = root.resolve()
+    candidate = Path(os.path.abspath(root / rel))
+    root_resolved = Path(os.path.abspath(root))
     if not candidate.is_relative_to(root_resolved):
         raise ManifestError(f"Path escapes manifest root for {label}: {rel}")
     return candidate

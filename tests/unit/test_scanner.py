@@ -94,3 +94,40 @@ def test_report_identity_missing_metadata_is_unresolved(tmp_path: Path) -> None:
     path.write_text('{"SchemaVersion":2,"Results":[]}')
     digests, platform = report_identity(path)
     assert not digests and platform == "/"
+
+
+def test_database_mutation_prevents_publication(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    cache, _ = prepare(tmp_path, monkeypatch)
+    run = subprocess.run
+
+    def mutate(args: list[str], **kwargs: Any) -> subprocess.CompletedProcess[bytes]:
+        result = run(args, **kwargs)
+        if "image" in args:
+            (cache / "db/trivy.db").write_bytes(b"changed-db")
+        return result
+
+    monkeypatch.setattr("ignoredebt.scanner.subprocess.run", mutate)
+    with pytest.raises(ScanError, match="Database changed"):
+        scan_image(IMAGE, tmp_path / "bundle", cache, "trivy", "linux/amd64")
+    assert not (tmp_path / "bundle").exists()
+
+
+def test_report_mutation_after_validation_prevents_publication(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from ignoredebt.filesystem import InputError
+    from ignoredebt.scanner import parse_trivy_report
+
+    cache, _ = prepare(tmp_path, monkeypatch)
+
+    def mutate(path: Path, target_name: str) -> Any:
+        result = parse_trivy_report(path, target_name)
+        path.write_text("{}")
+        return result
+
+    monkeypatch.setattr("ignoredebt.scanner.parse_trivy_report", mutate)
+    with pytest.raises(InputError):
+        scan_image(IMAGE, tmp_path / "bundle", cache, "trivy", "linux/amd64")
+    assert not (tmp_path / "bundle").exists()

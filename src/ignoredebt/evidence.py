@@ -6,7 +6,9 @@ import hashlib
 import re
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from typing import Any
 
+from ignoredebt.filesystem import snapshot_inputs
 from ignoredebt.inputs import InputError, load_json, read_bytes
 from ignoredebt.models import ScanEvidence, TargetSpec
 
@@ -34,6 +36,11 @@ def parse_evidence(path: Path) -> ScanEvidence:
     except InputError as exc:
         raise EvidenceError("Invalid evidence input") from exc
 
+    return parse_evidence_data(data, path)
+
+
+def parse_evidence_data(data: Any, path: Path = Path("evidence.json")) -> ScanEvidence:
+    """Validate already captured producer data without temporary filesystem inputs."""
     if not isinstance(data, dict):
         raise EvidenceError(f"Expected JSON object in {path}")
 
@@ -96,6 +103,7 @@ def parse_evidence(path: Path) -> ScanEvidence:
     )
 
 
+@snapshot_inputs
 def validate_target_evidence(
     target: TargetSpec,
     max_scan_age_hours: int,

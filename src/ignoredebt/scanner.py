@@ -7,12 +7,20 @@ import json
 import os
 import re
 import shutil
+import stat
 import subprocess
 import tempfile
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from ignoredebt.filesystem import (
+    _signature,
+    open_directory,
+    publish_bundle,
+    stable_inputs,
+    verify_inputs,
+)
 from ignoredebt.inputs import load_json, read_bytes
 from ignoredebt.parsers.trivy_json import parse_trivy_report
 
@@ -24,12 +32,31 @@ class ScanError(ValueError):
     """Scanning or binding could not complete safely."""
 
 
-def hash_file(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for block in iter(lambda: stream.read(1024 * 1024), b""):
+def fingerprint_file(path: Path) -> tuple[str, tuple[int, ...]]:
+    """Stream large databases without following links or accepting unstable reads."""
+    parent = open_directory(path.parent)
+    descriptor = -1
+    try:
+        descriptor = os.open(path.name, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW, dir_fd=parent)
+        before = os.fstat(descriptor)
+        if not stat.S_ISREG(before.st_mode):
+            raise ScanError("Database is not a regular file")
+        digest = hashlib.sha256()
+        while block := os.read(descriptor, 1024 * 1024):
             digest.update(block)
-    return "sha256:" + digest.hexdigest()
+        after = os.fstat(descriptor)
+        named = os.stat(path.name, dir_fd=parent, follow_symlinks=False)
+        if _signature(before) != _signature(after) or _signature(after) != _signature(named):
+            raise ScanError("Database changed during hashing")
+        return "sha256:" + digest.hexdigest(), _signature(after)
+    finally:
+        if descriptor != -1:
+            os.close(descriptor)
+        os.close(parent)
+
+
+def hash_file(path: Path) -> str:
+    return "sha256:" + hashlib.sha256(read_bytes(path, 50 * 1024 * 1024)).hexdigest()
 
 
 def report_identity(path: Path) -> tuple[set[str], str]:
@@ -57,8 +84,8 @@ def scan_image(image: str, output: Path, cache: Path, executable: str, platform:
     if binary is None:
         raise ScanError("Trivy executable not found")
     binary = str(Path(binary).resolve())
-    cache = cache.resolve()
-    output = output.resolve()
+    cache = cache.absolute()
+    output = output.absolute()
     if output.exists():
         raise ScanError("Output directory must not exist")
     database = cache / "db/trivy.db"
@@ -115,63 +142,68 @@ def scan_image(image: str, output: Path, cache: Path, executable: str, platform:
             "5m",
             image,
         ]
-        database_before = hash_file(database)
+        database_before, database_signature = fingerprint_file(database)
         # Capture scanner logs into a temporary file; never echo their contents.
         with (work / "scan.log").open("wb") as log:
             process = subprocess.run(argv, env=env, cwd=work, stdout=log, stderr=log, timeout=330)
         if process.returncode:
             raise ScanError("Trivy scan failed; no evidence bundle was published")
-        database_after = hash_file(database)
-        if database_before != database_after:
+        database_after, after_signature = fingerprint_file(database)
+        if database_before != database_after or database_signature != after_signature:
             raise ScanError("Database changed during scanning")
-        parse_trivy_report(report, "image")
-        digests, actual_platform = report_identity(report)
-        digest = image.rsplit("@", 1)[1]
-        if digest not in digests or actual_platform != platform:
-            raise ScanError("Report image/platform does not match requested identity")
-        completed = datetime.now(UTC).isoformat()
-        metadata: dict[str, Any] = {
-            "image_digest": digest,
-            "platform": platform,
-            "report_digest": hash_file(report),
-            "completed_at": completed,
-            "status": "success",
-            "scanner_version": f"trivy {LIVE_SCANNER_VERSION}",
-            "report_format": "json",
-            "db_digest": database_before,
-            "filtered_or_suppressed": False,
-            "producer_profile": PROFILE,
-            "scan_settings": {
-                "scanners": ["vuln"],
-                "all_severities": True,
-                "ignore_unfixed": False,
-                "ignore_status": [],
-                "ignorefile": "empty",
-                "ignore_policy": "disabled",
-                "vex": [],
-                "skip_files": [],
-                "skip_dirs": [],
-                "config": "empty",
-                "environment": "isolated",
-                "offline_scan": True,
-            },
-        }
-        manifest = {
-            "schema_version": 1,
-            "policy": {"max_scan_age_hours": 24},
-            "targets": [
+        with stable_inputs():
+            parse_trivy_report(report, "image")
+            digests, actual_platform = report_identity(report)
+            digest = image.rsplit("@", 1)[1]
+            if digest not in digests or actual_platform != platform:
+                raise ScanError("Report image/platform does not match requested identity")
+            completed = datetime.now(UTC).isoformat()
+            metadata: dict[str, Any] = {
+                "image_digest": digest,
+                "platform": platform,
+                "report_digest": hash_file(report),
+                "completed_at": completed,
+                "status": "success",
+                "scanner_version": f"trivy {LIVE_SCANNER_VERSION}",
+                "report_format": "json",
+                "db_digest": database_before,
+                "filtered_or_suppressed": False,
+                "producer_profile": PROFILE,
+                "scan_settings": {
+                    "scanners": ["vuln"],
+                    "all_severities": True,
+                    "ignore_unfixed": False,
+                    "ignore_status": [],
+                    "ignorefile": "empty",
+                    "ignore_policy": "disabled",
+                    "vex": [],
+                    "skip_files": [],
+                    "skip_dirs": [],
+                    "config": "empty",
+                    "environment": "isolated",
+                    "offline_scan": True,
+                },
+            }
+            manifest = {
+                "schema_version": 1,
+                "policy": {"max_scan_age_hours": 24},
+                "targets": [
+                    {
+                        "name": "image",
+                        "image_digest": digest,
+                        "platform": platform,
+                        "report": "report.json",
+                        "metadata": "report.evidence.json",
+                    }
+                ],
+            }
+            verify_inputs()
+            publish_bundle(
+                output,
                 {
-                    "name": "image",
-                    "image_digest": digest,
-                    "platform": platform,
-                    "report": "report.json",
-                    "metadata": "report.evidence.json",
-                }
-            ],
-        }
-        # All execution/validation happens before exposing a new output directory.
-        output.mkdir(parents=True, exist_ok=False)
-        (output / "report.json").write_bytes(read_bytes(report, 50 * 1024 * 1024))
-        (output / "report.evidence.json").write_text(json.dumps(metadata, indent=2) + "\n")
-        (output / "targets.yaml").write_text(json.dumps(manifest, indent=2) + "\n")
+                    "report.json": read_bytes(report, 50 * 1024 * 1024),
+                    "report.evidence.json": (json.dumps(metadata, indent=2) + "\n").encode(),
+                    "targets.yaml": (json.dumps(manifest, indent=2) + "\n").encode(),
+                },
+            )
     return output / "targets.yaml"

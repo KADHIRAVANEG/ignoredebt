@@ -13,6 +13,7 @@ from typing import Any
 
 from ignoredebt.coverage import evaluate_coverage
 from ignoredebt.exceptions import parse_ownership, rule_key
+from ignoredebt.filesystem import publish_bundle, snapshot_inputs, verify_inputs
 from ignoredebt.inputs import load_json, load_yaml_bytes, read_bytes
 from ignoredebt.matcher import evaluate_rules
 from ignoredebt.models import IgnoreRule, Verdict
@@ -121,6 +122,7 @@ def unified_patch(raw: bytes, candidate: bytes, name: str) -> bytes:
     return "".join(result).encode("utf-8")
 
 
+@snapshot_inputs
 def suggest(
     ignore: Path,
     manifest_path: Path,
@@ -169,10 +171,6 @@ def suggest(
         raise PatchError("Removal would orphan ownership metadata; edit those rules manually")
     candidate = removal_candidate(raw, {d.rule.location.line for d in selected}, ignore.name)
     patch = unified_patch(raw, candidate, ignore.name)
-    # Detect ordinary concurrent changes. This is not a hostile-filesystem/ABA guarantee.
-    for path, limit, expected in snapshots:
-        if digest(read_bytes(path, limit)) != expected:
-            raise PatchError("An evaluated input changed; regenerate from stable inputs")
     metadata = {
         "schema_version": 1,
         "review_only": True,
@@ -189,15 +187,21 @@ def suggest(
             {"name": path.name, "digest": expected} for path, _, expected in snapshots
         ],
     }
-    # A private new directory; metadata is the completion marker, written last.
-    output.mkdir(mode=0o700, parents=True, exist_ok=False)
-    with (output / "review.patch").open("xb") as stream:
-        stream.write(patch)
-    with (output / "review.json").open("x", encoding="utf-8") as stream:
-        stream.write(json.dumps(metadata, indent=2) + "\n")
+    try:
+        verify_inputs()
+    except ValueError as exc:
+        raise PatchError("An evaluated input changed") from exc
+    publish_bundle(
+        output,
+        {
+            "review.patch": patch,
+            "review.json": (json.dumps(metadata, indent=2) + "\n").encode(),
+        },
+    )
     return result.exit_code
 
 
+@snapshot_inputs
 def verify_patch(ignore: Path, bundle: Path) -> None:
     """Verify source/artifact consistency only; do not certify current scan eligibility."""
     if ignore.is_symlink() or any(

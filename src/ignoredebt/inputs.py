@@ -10,20 +10,8 @@ from ruamel.yaml import YAML
 from ruamel.yaml.error import YAMLError
 from ruamel.yaml.events import AliasEvent, CollectionEndEvent, CollectionStartEvent
 
-
-class InputError(ValueError):
-    """An input is unreadable, ambiguous, or outside resource bounds."""
-
-
-def read_bytes(path: Path, limit: int) -> bytes:
-    try:
-        with path.open("rb") as stream:
-            raw = stream.read(limit + 1)
-    except OSError as exc:
-        raise InputError("Input file is missing or unreadable") from exc
-    if len(raw) > limit:
-        raise InputError("Input exceeds size limit")
-    return raw
+from ignoredebt.filesystem import InputError as InputError
+from ignoredebt.filesystem import read_bytes as read_bytes
 
 
 def _object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:

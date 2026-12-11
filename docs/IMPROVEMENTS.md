@@ -12,11 +12,11 @@ The controlled Trivy 0.77.0 producer and the two-image real-report regression su
 | --- | --- | --- | --- |
 | P0 | Expand producer fault-injection and real-project coverage | The new producer is tested on two public images, not every workflow | Cache mutation/timeout failures and independent application-image trials |
 | P0 | Maintain and refresh the new real-scanner regression set | Scanner and database behavior evolves | Reviewed new snapshots and recorded compatibility differences |
-| P0 | Pin dependency resolution and scan it | Broad ranges drift between installs | Reviewed lock, clean installation, recorded dependency audit |
+| Done | Pin dependency resolution and scan it | Frozen CI/build/runtime exports and a dated advisory audit are implemented | See the December 11 audit and release verification |
 | P0 | Independent maintainer trial | Internal demos do not establish usefulness | A maintainer runs a release matrix and explains each verdict without assistance |
 | P1 | Structured preflight errors in JSON | Consumers currently parse stderr for invalid inputs | Stable error codes and schema for every failed invocation |
 | P1 | Platform-aware multi-target manifest builder | Handwritten image matrices can omit targets | Explicit expected matrix, duplicate/missing/platform-conflict tests |
-| P1 | Atomic bundle publication and race-resistant file reads | Concurrent writes can break evidence integrity | Fault-injection and changed-input tests; no partial bundle accepted |
+| Done | Atomic bundle publication and stable snapshots | Linux no-follow reads and no-replace publication are implemented | Mutation, symlink, interrupted-write, and concurrent-publisher regression tests |
 | P1 | More scanner/platform compatibility profiles | One tested binary/platform limits adoption | Real scans and regression fixtures per supported version/platform |
 
 ## Features worth adding after the above

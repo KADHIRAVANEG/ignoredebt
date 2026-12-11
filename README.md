@@ -2,7 +2,7 @@
 
 Review Trivy vulnerability exceptions against the scan coverage you actually have.
 
-**Status: local development prototype.** The CLI and synthetic examples work from source. This checkout has not established a published PyPI package, container release, or independently validated production workflow. Do not use a green result as proof that an image is safe.
+**Status: pre-release CLI.** Source, real Trivy fixtures, and Linux filesystem hardening are tested. This checkout has not established a published PyPI package, container release, or independently validated production workflow. Do not use a green result as proof that an image is safe.
 
 ## Why it exists
 
@@ -10,7 +10,7 @@ An ignore rule may stop matching the web image while still matching a worker. Ig
 
 ## Install from this checkout
 
-Requires Python 3.11 or newer. No Docker, cloud account, or Trivy executable is needed to run the included synthetic examples.
+Requires Linux and Python 3.11 or 3.12 for the hardened filesystem profile. No Docker, cloud account, or Trivy executable is needed to run the included synthetic examples.
 
 ```sh
 python3 -m venv .venv
@@ -21,7 +21,7 @@ python3 -m venv .venv
 Alternatively, with uv installed:
 
 ```sh
-uv sync --extra dev
+uv sync --frozen --extra dev
 uv run ignoredebt --help
 ```
 
@@ -55,7 +55,7 @@ Add `--format json` or `--format markdown`. JSON output schema version 2 include
 - `purls` and `paths` are supported within the [documented scope profile](docs/SCOPES.md). `expired_at` supports strict calendar dates; other sections and unknown rule fields remain **UNSUPPORTED**.
 - Required targets, immutable image digests, report hashes, successful producer status, timezone-aware scan timestamps, database digest, and an explicit unfiltered producer assertion.
 - All valid targets must use the same scanner/database context.
-- Relative manifest paths must stay inside the manifest directory, including resolved symlinks. Duplicate target names/report paths/metadata paths and unknown manifest policy fields are rejected.
+- Relative manifest paths must stay inside the manifest directory, with symlinks rejected in every path component. Duplicate target names/report paths/metadata paths and unknown manifest policy fields are rejected.
 - Bounded inputs: manifest 1 MiB, ignore YAML 2 MiB, evidence 1 MiB, report 50 MiB. YAML aliases and depth greater than 32 are rejected; duplicate JSON/YAML keys are rejected.
 
 Compatibility is limited to the documented fixture and producer profiles. It is not certification of every Trivy version, platform, or package ecosystem. See the real-scan validation record for the exact images and outcomes.
@@ -165,7 +165,7 @@ The bundle preserves surrounding source formatting/comments and refuses stale di
 ## Development
 
 ```sh
-uv sync --extra dev
+uv sync --frozen --extra dev
 uv run mypy src
 uv run ruff check src scripts tests
 uv run ruff format --check src scripts tests
@@ -200,3 +200,7 @@ For a security issue, use the repository's private reporting facility if enabled
 ## License
 
 Apache-2.0. See [LICENSE](LICENSE).
+
+## Contributing and security
+
+See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), the [trust contract](docs/TRUST.md), [dependency audit](docs/audits/2026-12-11/README.md), and [artifact verification](docs/RELEASING.md). Release gates remain tracked in [TODO.md](TODO.md).

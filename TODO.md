@@ -30,13 +30,15 @@ Work one milestone at a time. Checked items describe implemented work; runtime v
 ## P0: release gates
 
 - [ ] Complete one independent maintainer trial on a real release matrix.
-- [ ] Pin and review dependency resolution for repeatable development/CI.
-- [ ] Audit dependencies and document advisories before a public release.
-- [ ] Review the trust contract: producer settings remain unsigned claims in stored bundles.
-- [ ] Add atomic bundle publication and race-resistant input snapshotting.
+- [x] Pin and review dependency resolution for repeatable development/CI.
+- [x] Audit dependencies and document advisories before a public release.
+- [x] Review the trust contract: producer settings remain unsigned claims in stored bundles.
+- [x] Add atomic bundle publication and race-resistant input snapshotting.
 - [x] Exercise actual Python 3.11 and 3.12 CI and clean wheel installation (GitHub CI run 48247084128).
-- [ ] Configure private vulnerability reporting and add SECURITY.md/CONTRIBUTING.md.
-- [ ] Confirm PyPI name availability and build/sign checksummed release artifacts.
+- [x] Add SECURITY.md/CONTRIBUTING.md and document current private-repository reporting limits.
+- [ ] Establish a monitored external private reporting route before public release (GitHub reporting requires a public repository).
+- [x] Check PyPI name endpoint (404 on December 11, 2026) and build/checksum release candidates.
+- [ ] Sign and verify release artifacts using an owner-selected identity before publication.
 
 ## P1: useful next improvements
 

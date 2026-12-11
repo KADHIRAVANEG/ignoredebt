@@ -5,10 +5,12 @@ from __future__ import annotations
 from datetime import datetime
 
 from ignoredebt.evidence import parse_evidence, validate_target_evidence
+from ignoredebt.filesystem import snapshot_inputs
 from ignoredebt.models import Manifest, TargetCoverage
 from ignoredebt.parsers.trivy_json import TrivyReportError, parse_trivy_report
 
 
+@snapshot_inputs
 def evaluate_coverage(
     manifest: Manifest,
     now: datetime | None = None,

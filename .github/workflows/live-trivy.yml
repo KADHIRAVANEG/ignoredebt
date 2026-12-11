@@ -11,12 +11,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: astral-sh/setup-uv@e58605a9b6da7c637471fab8847a5e5a6b8df081 # v5
         with:
+          version: "0.13.1"
           python-version: "3.12"
       - name: Install project
-        run: uv sync --extra dev
+        run: uv sync --frozen --extra dev
       - name: Download and verify pinned Trivy
         run: |
           curl --fail --location --retry 3 --max-time 180 \
@@ -26,19 +27,19 @@ jobs:
           mkdir -p /tmp/trivy-bin
           tar -xzf /tmp/trivy.tar.gz -C /tmp/trivy-bin trivy
       - name: Verify scope oracle against pinned Trivy
-        run: uv run python scripts/verify_scope_oracle.py --trivy /tmp/trivy-bin/trivy
+        run: uv run --frozen python scripts/verify_scope_oracle.py --trivy /tmp/trivy-bin/trivy
       - name: Prepare database
         run: /tmp/trivy-bin/trivy --cache-dir /tmp/trivy-cache image --download-db-only --no-progress
       - name: Scan pinned public images
         run: |
-          uv run python scripts/capture_real_scans.py \
+          uv run --frozen python scripts/capture_real_scans.py \
             --trivy /tmp/trivy-bin/trivy --cache-dir /tmp/trivy-cache \
             --output-dir /tmp/live-trivy
       - name: Review actual matrix
         run: |
-          uv run ignoredebt check --ignore /tmp/live-trivy/.trivyignore.yaml \
+          uv run --frozen ignoredebt check --ignore /tmp/live-trivy/.trivyignore.yaml \
             --manifest /tmp/live-trivy/targets.yaml --format markdown >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: public-image-trivy-evidence
           path: /tmp/live-trivy

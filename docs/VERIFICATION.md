@@ -1,5 +1,20 @@
 # Verification — December 9, 2026
 
+
+## Production-readiness increment — December 11, 2026
+
+- 253 tests pass locally on Python 3.12.15. New tests cover cached input bytes, mid-read changes, same-byte rewrites and replacements, special files, symlinked parents, aggregate limits, context cleanup, and rejection of a success report after concurrent source modification.
+- Publication tests cover write/fsync failures, second-file failure, unsupported rename, pre-existing files/directories/dangling symlinks, staging-name collision, destination races, and concurrent publishers. A post-publication parent-fsync failure intentionally retains a complete destination and reports failure.
+- Scanner tests reject database mutation and report mutation between validation and publication. Existing captured real-Trivy replay and all patch/lifecycle/scope tests pass.
+- Ruff lint/format and strict mypy (21 source files) pass. Workflow/action YAML parses; local documentation links and Git whitespace checks pass.
+- Frozen lock/export installation, wheel and source builds, checksums, archive contents, and clean wheel invocation outside the checkout pass. The clean wheel returns expected exits 0/1/2/2 for matched/unmatched/incomplete/unsupported examples.
+- The two-stage Docker build passes with a digest-pinned Python base, hash-pinned dependencies, and UID/GID 65532. The matching fixture passes in a read-only container with no network, dropped capabilities, and no-new-privileges.
+- The initial audit found development-only pytest 8.4.2 affected by CVE-2025-71176; the lock now resolves pytest 9.2.0. The final collector checks 7 direct and 21 registry-verified transitive packages with no known advisories. pip-audit 2.10.1 over the full exported environment also reports no known vulnerabilities. Coverage limits and raw results are preserved in [the audit record](audits/2026-12-11/README.md).
+- The PyPI name endpoint returned HTTP 404; no name was reserved. GitHub private vulnerability reporting returned HTTP 404 for the private repository. SECURITY.md documents the current collaborator route and requires a monitored private contact before public release.
+- This increment builds checksummed artifacts but does not sign/publish them, reserve a signing identity, change visibility, or claim an independent maintainer trial. Linux filesystem support is explicit. See [TRUST.md](TRUST.md) and [RELEASING.md](RELEASING.md).
+
+Hosted CI and a fresh manual public-image workflow are checked after the source push; their final outcomes are recorded separately.
+
 ## Review-only patch increment
 
 - **213 pytest tests pass** locally, including 35 new patch tests. Git applies generated diffs only in disposable test directories to confirm exact candidate bytes.
@@ -53,6 +68,6 @@ The prior evidence-hardening increment had 42 passing tests and a clean installe
 
 ## Limits
 
-Live scanning exercised Linux amd64 public images only. Arm64, private registries, production application images, race-resistant filesystem snapshotting, dependency auditing, and independent maintainer adoption remain unverified. Producer metadata is unsigned. A passing review is about scanner-observed matches within declared coverage, not universal remediation or authenticated provenance.
+Live scanning exercised Linux amd64 public images only. Arm64, private registries, production application images, independent maintainer adoption and non-Linux filesystem compatibility remain unverified. Snapshot and dependency checks are recorded in the later production-readiness increment. Producer metadata is unsigned. A passing review is about scanner-observed matches within declared coverage, not universal remediation or authenticated provenance.
 
 Hosted [CI run 48247084128](https://github.com/KADHIRAVANEG/ignoredebt/actions/runs/48247084128) passed on Python 3.11 and 3.12 for source merge `ce0c7c7`, including tests, lint, formatting, strict types, wheel build, and clean installation. The manual live-scanner workflow is provided for repeat capture, not silently dispatched as a release. No PyPI, GHCR, Marketplace, AUR package, or version tag was published by this increment.
