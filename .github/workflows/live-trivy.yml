@@ -48,6 +48,14 @@ jobs:
           printf 'vulnerabilities: []\n' > /tmp/ignoredebt-empty-ignore.yaml
           uv run --frozen ignoredebt check --ignore /tmp/ignoredebt-empty-ignore.yaml \
             --manifest /tmp/live-trivy-arm64/targets.yaml --format markdown >> "$GITHUB_STEP_SUMMARY"
+      - name: Scan pinned public Nginx application image
+        run: |
+          uv run --frozen ignoredebt scan \
+            --image 'docker.io/library/nginx@sha256:c3f899dfd6a13c4ef53d4337cd87a0cef3f0cd8c908dd6f37ba72caefa06bfbe' \
+            --platform linux/amd64 --trivy /tmp/trivy-bin/trivy \
+            --cache-dir /tmp/trivy-cache --output-dir /tmp/live-trivy-nginx
+          uv run --frozen ignoredebt check --ignore /tmp/ignoredebt-empty-ignore.yaml \
+            --manifest /tmp/live-trivy-nginx/targets.yaml --format markdown >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: public-image-trivy-evidence
@@ -58,4 +66,9 @@ jobs:
         with:
           name: public-image-trivy-arm64-evidence
           path: /tmp/live-trivy-arm64
+          retention-days: 7
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: public-image-trivy-nginx-evidence
+          path: /tmp/live-trivy-nginx
           retention-days: 7
