@@ -64,6 +64,8 @@ uv run pytest tests/integration/test_real_trivy.py
 
 These nine offline tests do not rerun Trivy or refresh its database. The manual `live-trivy` workflow reruns public-image capture when explicitly dispatched. Avoid calling an offline replay a fresh scan.
 
+The manual workflow also requests a separate Linux arm64 scan of the pinned newer Alpine image and reviews its evidence with an empty ignore file. A successful run establishes that the controlled producer and review path worked for that public arm64 image on that run; it does not establish application-image coverage. The arm64 raw bundle is uploaded as a short-lived workflow artifact. Record the actual run outcome before treating this as validated.
+
 ## Trust limits
 
 The producer controls process settings and checks report/manifest/metadata identity. Stored bundles remain unsigned and can be forged by someone who controls all inputs; this is not authenticated provenance. The only platform actually exercised live in this run was Linux amd64. Arm64 is accepted by the producer but still needs its own live validation. No private registries, application images, or production credentials were used.
