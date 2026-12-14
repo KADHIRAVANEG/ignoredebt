@@ -4,6 +4,8 @@
 
 The manual [live workflow run 49332670750](https://github.com/KADHIRAVANEG/ignoredebt/actions/runs/49332670750) passed its pinned Trivy 0.77.0 oracle, two-image amd64 capture/review, and an additional controlled `linux/arm64` scan/review of the newer immutable Alpine image. The downloaded arm64 report and evidence bound the requested digest and platform; the exact hashes and limits are recorded in [REAL_TRIVY.md](REAL_TRIVY.md). A separate [main run 49332412604](https://github.com/KADHIRAVANEG/ignoredebt/actions/runs/49332412604) refreshed the amd64 public-image check before this workflow change. Neither run is an independent application-image maintainer trial.
 
+The subsequent [live workflow run 49334015892](https://github.com/KADHIRAVANEG/ignoredebt/actions/runs/49334015892) also scanned a pinned public Nginx application-server image and reviewed its `linux/amd64` evidence successfully. Its downloaded report hash, database digest, image identity, and finding count are recorded in [REAL_TRIVY.md](REAL_TRIVY.md). This public-image run does not close the independent maintainer gate.
+
 
 ## Signed-candidate workflow and trial preparation — December 11, 2026
 
@@ -90,6 +92,6 @@ The prior evidence-hardening increment had 42 passing tests and a clean installe
 
 ## Limits
 
-Live scanning exercised Linux amd64 public images only. Arm64, private registries, production application images, independent maintainer adoption and non-Linux filesystem compatibility remain unverified. Snapshot and dependency checks are recorded in the later production-readiness increment. Producer metadata is unsigned. A passing review is about scanner-observed matches within declared coverage, not universal remediation or authenticated provenance.
+The earlier live runs in this record exercised Linux amd64 public Alpine images only. The December 14 runs additionally exercised public Alpine arm64 and Nginx amd64 images. Private registries, production application release matrices, independent maintainer adoption and non-Linux filesystem compatibility remain unverified. Snapshot and dependency checks are recorded in the later production-readiness increment. Producer metadata is unsigned. A passing review is about scanner-observed matches within declared coverage, not universal remediation or authenticated provenance.
 
 Hosted [CI run 48247084128](https://github.com/KADHIRAVANEG/ignoredebt/actions/runs/48247084128) passed on Python 3.11 and 3.12 for source merge `ce0c7c7`, including tests, lint, formatting, strict types, wheel build, and clean installation. The manual live-scanner workflow is provided for repeat capture, not silently dispatched as a release. No PyPI, GHCR, Marketplace, AUR package, or version tag was published by this increment.
