@@ -1,6 +1,6 @@
 # Contributing to IgnoreDebt
 
-Start with a small issue or change describing the behavior and its evidence. Follow [SECURITY.md](SECURITY.md) for security-sensitive reports. Use feature branches from `develop`; maintainers integrate verified changes into `develop` and `main` without rewriting history.
+Start with a small issue or change describing the behavior and its evidence. Follow [SECURITY.md](SECURITY.md) for security-sensitive reports. Create one feature branch from `develop` per change. Maintainers merge verified work into `develop` for testing, promote it to showcase branch `main` after CI passes, then delete the feature branch. Do not rewrite history.
 
 ## Development setup
 
