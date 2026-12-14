@@ -14,7 +14,7 @@ Work one milestone at a time. Checked items describe implemented work; runtime v
 - [x] CI type/lint/format checks, wheel build, and clean-install smoke test.
 - [x] Apache-2.0 license and working source README.
 
-## Current milestone: real scanner producer
+## Completed milestone: real scanner producer
 
 - [x] Add `ignoredebt scan` for an immutable public container image.
 - [x] Pin a supported real producer version: Trivy 0.77.0.
@@ -27,6 +27,11 @@ Work one milestone at a time. Checked items describe implemented work; runtime v
 - [x] Test matched, unmatched, missing, tampered, wrong-platform/settings/identity, and stale outcomes.
 - [x] Fault-inject database mutation and scanner version/scan timeouts; refuse bundle publication.
 - [x] Add an opt-in manual workflow to repeat live public-image validation.
+- [x] Exercise pinned public Alpine amd64/arm64 and Nginx amd64 images in the live workflow; record exact evidence in [REAL_TRIVY.md](docs/REAL_TRIVY.md).
+
+## Current milestone: independent maintainer validation
+
+Recruit a Trivy project maintainer who did not implement IgnoreDebt. Have them enumerate a real release matrix independently, run the candidate without undocumented assistance, inspect the verdicts, and complete [the trial report](docs/trials/TEMPLATE.md). Public-image workflow runs do not close this gate.
 
 ## P0: release gates
 
@@ -68,6 +73,6 @@ Work one milestone at a time. Checked items describe implemented work; runtime v
 
 ## Publishing and branching
 
-Use feature branches from `develop`; integrate verified increments into `develop` and `main` without rewriting history. A source merge is not a release approval. PyPI/GHCR/Marketplace/AUR publication and version tags remain separate release work.
+Use one feature branch per change from `develop`. Integrate verified increments into `develop` for testing, promote them to showcase branch `main` after CI passes, and delete the merged feature branch. Do not rewrite history. A source merge is not a release approval. PyPI/GHCR/Marketplace/AUR publication and version tags remain separate release work.
 
 Do not build a dashboard or automatic remediation platform before repeat CLI use. See [prioritized suggestions](docs/IMPROVEMENTS.md) for rationale and acceptance evidence.
