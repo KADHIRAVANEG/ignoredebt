@@ -2,9 +2,9 @@
 
 Prioritized for correctness and repeat maintainer use. These are proposals, not delivered features.
 
-## Delivered in this increment
+## Delivered so far
 
-The controlled Trivy 0.77.0 producer and the two-image real-report regression suite are now implemented. See [the validation record](REAL_TRIVY.md) for exact artifacts and observed results. Stored producer settings are still unsigned claims; private registries and independent maintainer use remain unverified.
+The controlled Trivy 0.77.0 producer and two-image stored regression suite are implemented. Later live runs also exercised Alpine arm64 and public Nginx amd64. See [the validation record](REAL_TRIVY.md) for exact artifacts and observed results. Stored producer settings are still unsigned claims; private registries and independent maintainer use remain unverified.
 
 ## Next: make the release trustworthy
 
@@ -17,7 +17,7 @@ The controlled Trivy 0.77.0 producer and the two-image real-report regression su
 | Done | Structured input errors for JSON checks | Consumers can identify which input failed | Versioned codes on stdout for check preflight failures |
 | Done | Platform-aware multi-target manifest builder | Handwritten image matrices can omit targets | Explicit expected matrix, duplicate/missing/platform-conflict tests |
 | Done | Atomic bundle publication and stable snapshots | Linux no-follow reads and no-replace publication are implemented | Mutation, symlink, interrupted-write, and concurrent-publisher regression tests |
-| P1 | More scanner/platform compatibility profiles | One tested binary/platform limits adoption | Real scans and regression fixtures per supported version/platform |
+| P1 | More scanner/platform compatibility profiles | Trivy 0.77.0 is the only controlled producer version; arm64 has one public-image run but no stored regression fixture | Real scans and regression fixtures per additional version/platform |
 
 ## Features worth adding after the above
 

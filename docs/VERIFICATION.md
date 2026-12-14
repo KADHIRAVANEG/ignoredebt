@@ -1,4 +1,4 @@
-# Verification — December 9, 2026
+# Verification log
 
 ## Public arm64 producer validation — December 14, 2026
 

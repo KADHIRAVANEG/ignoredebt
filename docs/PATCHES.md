@@ -93,7 +93,7 @@ The metadata and hashes are unsigned. Someone able to rewrite all artifacts can 
 
 `verify-patch` does not rerun scans, reload referenced evidence, recheck freshness, or authenticate owners. Rerun `check`/`suggest` with current evidence before approving an older artifact. Input-digest records and evaluation time are review context, not independently verified attestations.
 
-Generation checks ordinary input changes between evaluation and publication, including the ignore file, manifest, reports, metadata, and supplied ownership file. Inputs must remain stable: this is not a hostile-filesystem or change-and-restore/ABA guarantee. Writes use a new directory and metadata completion marker; a filesystem failure may leave a partial directory that verification rejects. Use a new output directory after investigating such a failure.
+Generation checks input signatures and bytes between evaluation and publication, including the ignore file, manifest, reports, metadata, and supplied ownership file. Inputs must remain stable: this is not a transaction across all files or a guarantee against privileged writers. Output files are staged in a private directory and published with a no-replace atomic rename. A failure before publication leaves no final bundle, though process termination can leave a staging directory. A parent-directory sync failure after publication can report failure with a complete destination present; inspect it before retrying. See [the filesystem trust contract](TRUST.md).
 
 ## Tests
 

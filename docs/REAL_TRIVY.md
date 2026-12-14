@@ -1,4 +1,4 @@
-# Real Trivy validation — December 9, 2026
+# Real Trivy validation — December 9–14, 2026
 
 Two public Alpine images were scanned by the controlled IgnoreDebt producer. Images were inspected, never executed. Full raw JSON reports are committed under `tests/fixtures/real-trivy/`; no finding records were fabricated or removed.
 
@@ -64,7 +64,7 @@ uv run pytest tests/integration/test_real_trivy.py
 
 These nine offline tests do not rerun Trivy or refresh its database. The manual `live-trivy` workflow reruns public-image capture when explicitly dispatched. Avoid calling an offline replay a fresh scan.
 
-The manual workflow also requests a separate Linux arm64 scan of the pinned newer Alpine image and reviews its evidence with an empty ignore file. A successful run establishes that the controlled producer and review path worked for that public arm64 image on that run; it does not establish application-image coverage. The arm64 raw bundle is uploaded as a short-lived workflow artifact. Record the actual run outcome before treating this as validated.
+The manual workflow also requests a separate Linux arm64 scan of pinned Alpine and a Linux amd64 scan of pinned public Nginx. It reviews each evidence bundle with an empty ignore file and uploads the raw bundles as short-lived workflow artifacts. The observed runs are recorded below; they do not establish a complete application release matrix.
 
 ## Additional arm64 execution — December 14, 2026
 
@@ -76,6 +76,6 @@ The manual workflow also requests a separate Linux arm64 scan of the pinned newe
 
 ## Trust limits
 
-The producer controls process settings and checks report/manifest/metadata identity. Stored bundles remain unsigned and can be forged by someone who controls all inputs; this is not authenticated provenance. The only platform actually exercised live in this run was Linux amd64. Arm64 is accepted by the producer but still needs its own live validation. No private registries, application images, or production credentials were used.
+The producer controls process settings and checks report/manifest/metadata identity. Stored bundles remain unsigned and can be forged by someone who controls all inputs; this is not authenticated provenance. These runs exercised public Alpine on amd64/arm64 and public Nginx on amd64. They did not exercise private registries, a production application's complete release matrix, or production credentials.
 
 Trivy's [filtering documentation](https://trivy.dev/docs/latest/configuration/filtering/) describes mechanisms that can remove findings. The controlled profile disables those filters within its documented configuration; it does not guarantee every package is discoverable or that every vulnerability is known.

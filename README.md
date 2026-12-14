@@ -55,10 +55,12 @@ Add `--format json` or `--format markdown`. JSON output schema version 2 include
 - `purls` and `paths` are supported within the [documented scope profile](docs/SCOPES.md). `expired_at` supports strict calendar dates; other sections and unknown rule fields remain **UNSUPPORTED**.
 - Required targets, immutable image digests, report hashes, successful producer status, timezone-aware scan timestamps, database digest, and an explicit unfiltered producer assertion.
 - All valid targets must use the same scanner/database context.
-- Relative manifest paths must stay inside the manifest directory, with symlinks rejected in every path component. Duplicate target names/report paths/metadata paths and unknown manifest policy fields are rejected.
+- Relative manifest paths must stay inside the manifest directory, with symlinks rejected in every path component. Duplicate target names, reused report/metadata paths (including a file used in both roles), and unknown manifest policy fields are rejected.
 - Bounded inputs: manifest 1 MiB, ignore YAML 2 MiB, evidence 1 MiB, report 50 MiB. YAML aliases and depth greater than 32 are rejected; duplicate JSON/YAML keys are rejected.
 
 Compatibility is limited to the documented fixture and producer profiles. It is not certification of every Trivy version, platform, or package ecosystem. See the real-scan validation record for the exact images and outcomes.
+
+The December 14 live workflow exercised pinned public Alpine images on amd64 and arm64 and a pinned public Nginx image on amd64. These runs validate those specific producer/review paths; they are not an independent maintainer trial or a complete production release matrix. See [the exact run IDs and hashes](docs/REAL_TRIVY.md).
 
 ## Expiry and ownership review
 
@@ -183,16 +185,16 @@ uv build
 
 Tests cover the four fixture outcomes, unsafe parsers, stale/wrong-digest evidence, explicit producer claims, source locations, escaping, and packaged CLI behavior. CI tests Python 3.11/3.12; local results should be recorded separately from hosted CI status.
 
-Use feature branches based on `develop`, following [TODO.md](TODO.md). Keep new matching semantics behind negative, positive, and incomplete-evidence tests.
+Use one feature branch per change, based on `develop`. Merge the verified feature into `develop` for testing, then promote the tested increment to showcase branch `main` without rewriting history. Delete the merged feature branch. Follow [TODO.md](TODO.md), and keep new matching semantics behind negative, positive, and incomplete-evidence tests.
 
 ## Next release gates
 
-- [ ] Complete independent real-project trials beyond the public scanner regression cases.
+- [x] Exercise pinned public Alpine amd64/arm64 and Nginx amd64 scans in the live workflow.
+- [ ] Complete an independent real-project release-matrix trial and record participant confirmation.
 - [x] Add a controlled producer with explicit settings and report/manifest platform binding.
 - [x] Add bounded PURL/path matching with captured Trivy 0.77.0 oracle tests.
 - [ ] Extend advanced glob syntax and additional PURL types only with oracle tests.
 - [ ] Add authenticated producer provenance if required by users.
-- [ ] Complete an independent maintainer trial.
 - [x] Check the PyPI name endpoint and build/checksum release candidates; neither reserves the name nor approves publication.
 - [ ] Complete a signed candidate run and independently verify its artifacts before publishing.
 - [ ] Establish a monitored private security reporting route before public release.
