@@ -1,5 +1,9 @@
 # Verification — December 9, 2026
 
+## Public arm64 producer validation — December 14, 2026
+
+The manual [live workflow run 49332670750](https://github.com/KADHIRAVANEG/ignoredebt/actions/runs/49332670750) passed its pinned Trivy 0.77.0 oracle, two-image amd64 capture/review, and an additional controlled `linux/arm64` scan/review of the newer immutable Alpine image. The downloaded arm64 report and evidence bound the requested digest and platform; the exact hashes and limits are recorded in [REAL_TRIVY.md](REAL_TRIVY.md). A separate [main run 49332412604](https://github.com/KADHIRAVANEG/ignoredebt/actions/runs/49332412604) refreshed the amd64 public-image check before this workflow change. Neither run is an independent application-image maintainer trial.
+
 
 ## Signed-candidate workflow and trial preparation — December 11, 2026
 
