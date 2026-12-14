@@ -101,6 +101,8 @@ def parse_manifest(path: Path) -> Manifest:
         raise ManifestError("Duplicate report path")
     if len({t.metadata for t in targets}) != len(targets):
         raise ManifestError("Duplicate metadata path")
+    if {t.report for t in targets} & {t.metadata for t in targets}:
+        raise ManifestError("Report and metadata paths must be distinct")
 
     return Manifest(
         schema_version=schema_version,

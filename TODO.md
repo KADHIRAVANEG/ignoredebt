@@ -25,6 +25,7 @@ Work one milestone at a time. Checked items describe implemented work; runtime v
 - [x] Add a reproducible public-image capture script and producer contract tests.
 - [x] Execute two real public-image scans and preserve full reports/provenance.
 - [x] Test matched, unmatched, missing, tampered, wrong-platform/settings/identity, and stale outcomes.
+- [x] Fault-inject database mutation and scanner version/scan timeouts; refuse bundle publication.
 - [x] Add an opt-in manual workflow to repeat live public-image validation.
 
 ## P0: release gates
@@ -44,8 +45,8 @@ Work one milestone at a time. Checked items describe implemented work; runtime v
 
 ## P1: useful next improvements
 
-- [ ] Versioned structured JSON errors for parser/preflight failures.
-- [ ] Explicit expected-platform matrix builder and missing-target diagnostics.
+- [x] Versioned JSON errors for input failures in `check --format json`.
+- [x] Explicit expected-platform matrix builder and missing-target diagnostics.
 - [x] PURL/path matching for the documented subset, checked against Trivy 0.77.0.
 - [ ] Extend brace/class/escaped globs and additional PURL package types with oracle tests.
 - [x] Calendar-date expiry and optional scoped ownership sidecar, separate from matching verdicts.

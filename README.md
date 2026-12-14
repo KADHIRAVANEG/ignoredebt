@@ -88,6 +88,14 @@ targets:
 
 Replace the placeholder with a real digest. The manifest is the user's declaration of complete coverage; IgnoreDebt cannot discover a service omitted from it.
 
+For a release with scan bundles in `web/` and `worker/`, declare each required directory and platform explicitly:
+
+```sh
+ignoredebt build-manifest --output targets.yaml --expect web=linux/amd64 --expect worker=linux/arm64
+```
+
+For a release matrix that records immutable image digests, use `--expect web=linux/amd64@sha256:<64-hex-digest>` to bind the expected image as well. The builder reads each directory’s single-target `targets.yaml`, checks its platform and any expected digest, and keeps the shortest freshness window. A missing bundle manifest, duplicate name, platform conflict, or digest mismatch exits 2. The expected list must come from the release configuration; the builder cannot discover an omitted target. Run `check` on the resulting manifest to validate the report and evidence files.
+
 ## Scan a real public image
 
 The `scan` producer supports **Trivy 0.77.0**, an immutable public image reference, and `linux/amd64` or `linux/arm64`. The local database must be provisioned first. This inspects image files; it never starts the image.
@@ -142,7 +150,7 @@ Do not use filtered exports to conclude that an exception is stale. Severity/sta
 
 A known match remains visible when another target is missing, but the overall evaluation is incomplete. Review candidate counts are suppressed whenever the overall evaluation is incomplete.
 
-Exit codes: **0** complete/no unmatched or lifecycle review issues; **1** complete/one or more unmatched candidates or lifecycle issues; **2** incomplete or invalid. Exit 1 is a review signal, not a vulnerability severity score. Parser/preflight errors use a sanitized stderr message; validly parsed evaluations use the selected report format.
+Exit codes: **0** complete/no unmatched or lifecycle review issues; **1** complete/one or more unmatched candidates or lifecycle issues; **2** incomplete or invalid. Exit 1 is a review signal, not a vulnerability severity score. With `check --format json`, input failures produce a JSON object on stdout, for example `{"error_schema_version":1,"code":"invalid_manifest","exit_code":2}`. Codes identify the failing stage: `invalid_clock`, `invalid_ignore`, `invalid_manifest`, `invalid_exceptions`, or `evaluation_failed`. Parsed evaluations (including missing scan evidence) retain report schema 2. CLI option syntax errors use the standard usage diagnostic.
 
 ## Architecture
 
@@ -185,7 +193,9 @@ Use feature branches based on `develop`, following [TODO.md](TODO.md). Keep new 
 - [ ] Extend advanced glob syntax and additional PURL types only with oracle tests.
 - [ ] Add authenticated producer provenance if required by users.
 - [ ] Complete an independent maintainer trial.
-- [ ] Verify package-name availability and release artifacts before publishing.
+- [x] Check the PyPI name endpoint and build/checksum release candidates; neither reserves the name nor approves publication.
+- [ ] Complete a signed candidate run and independently verify its artifacts before publishing.
+- [ ] Establish a monitored private security reporting route before public release.
 
 No PyPI, GHCR, Marketplace, or AUR publication is implied by source code or the existing local action/container definitions.
 
@@ -193,7 +203,7 @@ No PyPI, GHCR, Marketplace, or AUR publication is implied by source code or the 
 
 Treat scan exports as potentially sensitive. Reports escape presentation text and avoid echoing raw parser input, but rule IDs, target names, source filenames, and diagnostic field names remain visible. Use synthetic fixtures in public issues.
 
-Input files must remain stable during evaluation; this prototype does not claim race-resistant verification of files being changed concurrently. Producer metadata is trusted, unsigned user input. Digest agreement establishes content integrity against those claims, not provenance, exploitability, or real-world remediation.
+On Linux, inputs are read through bounded, no-follow snapshots and checked again before a result is returned. Tested concurrent changes, replacements, and same-byte rewrites cause evaluation to fail. This is not a transaction across all files: changes after the final check, privileged writers, and hostile filesystems remain outside the guarantee. Producer metadata is trusted, unsigned user input. Digest agreement establishes content integrity against those claims, not provenance, exploitability, or real-world remediation. See [the trust contract](docs/TRUST.md).
 
 For a security issue, use the repository's private reporting facility if enabled; do not post private scan reports or credentials publicly.
 

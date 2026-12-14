@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from datetime import UTC, datetime
 from enum import StrEnum
 from pathlib import Path
@@ -56,6 +57,7 @@ def check(
     ] = None,
 ) -> None:
     """Evaluate ignore rules against declared scan reports."""
+    error_code = "invalid_clock"
     try:
         current_time = (
             datetime.fromisoformat(now.replace("Z", "+00:00"))
@@ -66,15 +68,22 @@ def check(
             raise ValueError("Review clock requires an explicit timezone")
 
         with stable_inputs():
+            error_code = "invalid_ignore"
             rules = parse_ignore_file(ignore)
+            error_code = "invalid_manifest"
             parsed_manifest = parse_manifest(manifest)
+            error_code = "invalid_exceptions"
             ownership = parse_ownership(exceptions, rules) if exceptions is not None else None
+            error_code = "evaluation_failed"
             coverages = evaluate_coverage(parsed_manifest, now=current_time)
             result = evaluate_rules(rules, coverages, now=current_time, ownership=ownership)
     except (IgnoreParseError, ManifestError, ValueError, OSError) as exc:
-        typer.echo(
-            "Error: invalid or unreadable input; check supported formats and paths.", err=True
-        )
+        if output_format == OutputFormat.json:
+            typer.echo(json.dumps({"error_schema_version": 1, "code": error_code, "exit_code": 2}))
+        else:
+            typer.echo(
+                "Error: invalid or unreadable input; check supported formats and paths.", err=True
+            )
         raise typer.Exit(code=2) from exc
 
     if output_format == OutputFormat.json:
@@ -213,3 +222,79 @@ def verify_review_patch(
     typer.echo(
         "Source/patch integrity verified. Reevaluate evidence before approval; no edits applied."
     )
+
+
+@app.command("build-manifest")
+def build_manifest(
+    output: Annotated[
+        Path, typer.Option("--output", help="New manifest beside bundle directories")
+    ],
+    expect: Annotated[
+        list[str],
+        typer.Option("--expect", help="Required NAME=PLATFORM[@sha256:DIGEST], repeatable"),
+    ],
+) -> None:
+    """Combine single-target scan bundles from explicitly named subdirectories."""
+    targets = []
+    names: set[str] = set()
+    ages = []
+    try:
+        if not expect:
+            raise ValueError("At least one --expect NAME=PLATFORM is required")
+        if len(expect) > 4096:
+            raise ValueError("Too many expected targets")
+        with stable_inputs():
+            for entry in expect:
+                name, separator, platform_and_digest = entry.partition("=")
+                platform, digest_separator, expected_digest = platform_and_digest.partition("@")
+                if (
+                    not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}", name)
+                    or platform
+                    not in {
+                        "linux/amd64",
+                        "linux/arm64",
+                    }
+                    or not separator
+                    or (
+                        digest_separator
+                        and not re.fullmatch(r"sha256:[0-9a-f]{64}", expected_digest)
+                    )
+                ):
+                    raise ValueError("Invalid --expect NAME=PLATFORM")
+                if name in names:
+                    raise ValueError(f"Duplicate expected target {name}")
+                names.add(name)
+                root = output.absolute().parent
+                try:
+                    bundle = parse_manifest(root / name / "targets.yaml")
+                except ManifestError:
+                    raise ValueError(f"Missing or invalid bundle for {name}") from None
+                if len(bundle.targets) != 1 or bundle.targets[0].platform != platform:
+                    raise ValueError(f"Expected one {platform} target in bundle {name}")
+                target = bundle.targets[0]
+                if digest_separator and target.image_digest != expected_digest:
+                    raise ValueError(f"Expected image digest mismatch for {name}")
+                ages.append(bundle.max_scan_age_hours)
+                targets.append(
+                    dict(
+                        name=name,
+                        platform=platform,
+                        image_digest=target.image_digest,
+                        report=str(target.report.relative_to(root)),
+                        metadata=str(target.metadata.relative_to(root)),
+                    )
+                )
+            payload = dict(
+                schema_version=1, policy=dict(max_scan_age_hours=min(ages)), targets=targets
+            )
+            raw = (json.dumps(payload, indent=2) + "\n").encode()
+            if len(raw) > 1024 * 1024:
+                raise ValueError("Combined manifest exceeds size limit")
+            verify_inputs()
+            publish_file(output, raw)
+    except OSError:
+        typer.echo("Error: cannot create manifest at output path", err=True)
+        raise typer.Exit(2) from None
+    except ValueError as exc:
+        typer.echo(f"Error: {exc}", err=True)
+        raise typer.Exit(2) from None

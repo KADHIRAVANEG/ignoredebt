@@ -1,5 +1,6 @@
 """Fault injection for stable inputs and complete, no-overwrite publication."""
 
+import json
 import os
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -318,5 +319,5 @@ def test_check_emits_no_success_report_after_source_mutation(
         ],
     )
     assert result.exit_code == 2
-    assert "Error:" in result.output
+    assert json.loads(result.stdout)["code"] == "evaluation_failed"
     assert '"schema_version"' not in result.output
