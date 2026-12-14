@@ -10,7 +10,7 @@ The controlled Trivy 0.77.0 producer and the two-image real-report regression su
 
 | Priority | Improvement | Why | Acceptance evidence |
 | --- | --- | --- | --- |
-| P0 | Expand real-project coverage | The producer is tested on two public images, not every workflow | Independent application-image and arm64 trials; cache mutation and version/scan timeout failures are covered locally |
+| P0 | Expand real-project coverage | Public Alpine amd64/arm64 and Nginx amd64 scans do not represent a maintainer's release workflow | Independent application release-matrix trial; cache mutation and version/scan timeout failures are covered locally |
 | P0 | Maintain and refresh the new real-scanner regression set | Scanner and database behavior evolves | Reviewed new snapshots and recorded compatibility differences |
 | Done | Pin dependency resolution and scan it | Frozen CI/build/runtime exports and a dated advisory audit are implemented | See the December 11 audit and release verification |
 | P0 | Independent maintainer trial | Internal demos do not establish usefulness | A maintainer runs a release matrix and explains each verdict without assistance |
