@@ -133,6 +133,25 @@ targets:
         parse_manifest(bad)
 
 
+def test_manifest_rejects_report_metadata_path_overlap(tmp_path: Path) -> None:
+    manifest = tmp_path / "targets.yaml"
+    manifest.write_text(
+        f'''schema_version: 1
+targets:
+  - name: web
+    image_digest: "{_IMG_DIGEST}"
+    report: scans/shared.json
+    metadata: scans/web.evidence.json
+  - name: worker
+    image_digest: "{_IMG_DIGEST}"
+    report: scans/worker.json
+    metadata: scans/shared.json
+'''
+    )
+    with pytest.raises(ManifestError, match="must be distinct"):
+        parse_manifest(manifest)
+
+
 def test_yaml_tag_injection_and_malformed_json_rejected(tmp_path: Path) -> None:
     ignore_file = tmp_path / ".trivyignore.yaml"
     ignore_file.write_text(

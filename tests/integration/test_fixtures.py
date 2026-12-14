@@ -80,3 +80,74 @@ def test_terminal_and_markdown_formats() -> None:
     assert code_md == 1
     assert "## IgnoreDebt Review" in out_md
     assert "UNMATCHED_IN_SCOPE" in out_md
+
+
+def test_json_preflight_error() -> None:
+    res = runner.invoke(
+        app, ["check", "--ignore", "missing", "--manifest", "missing", "--format", "json"]
+    )
+    assert res.exit_code == 2
+    assert json.loads(res.stdout) == {
+        "error_schema_version": 1,
+        "code": "invalid_ignore",
+        "exit_code": 2,
+    }
+
+
+def test_json_preflight_error_codes(tmp_path: Path) -> None:
+    base = FIXTURES / "still-matched"
+    invalid_manifest = tmp_path / "targets.yaml"
+    invalid_manifest.write_text("schema_version: 99\n")
+    invalid_exceptions = tmp_path / "exceptions.yaml"
+    invalid_exceptions.write_text("schema_version: 99\nexceptions: []\n")
+    cases = [
+        (["--now", "not-a-date"], "invalid_clock"),
+        (["--manifest", str(invalid_manifest)], "invalid_manifest"),
+        (["--exceptions", str(invalid_exceptions)], "invalid_exceptions"),
+    ]
+    for extra, code in cases:
+        result = runner.invoke(
+            app,
+            [
+                "check",
+                "--ignore",
+                str(base / ".trivyignore.yaml"),
+                "--manifest",
+                str(base / "targets.yaml"),
+                "--format",
+                "json",
+                *extra,
+            ],
+        )
+        assert result.exit_code == 2
+        assert json.loads(result.stdout) == {
+            "error_schema_version": 1,
+            "code": code,
+            "exit_code": 2,
+        }
+
+
+def test_build_expected_matrix(tmp_path: Path) -> None:
+    import shutil
+
+    real = FIXTURES / "real-trivy"
+    for name in ("old", "current"):
+        shutil.copytree(real / name, tmp_path / name)
+    output = tmp_path / "targets.yaml"
+    assert runner.invoke(app, ["build-manifest", "--output", str(output)]).exit_code == 2
+    assert not output.exists()
+    args = ["build-manifest", "--output", str(output), "--expect", "old=linux/amd64", "--expect"]
+    for invalid in ("old=linux/amd64", "current=linux/arm64", "missing=linux/amd64"):
+        assert runner.invoke(app, [*args, invalid]).exit_code == 2
+        assert not output.exists()
+    old_digest = json.loads((real / "old" / "targets.yaml").read_bytes())["targets"][0][
+        "image_digest"
+    ]
+    assert runner.invoke(app, [*args, f"current=linux/amd64@{old_digest}"]).exit_code == 2
+    assert not output.exists()
+    current_digest = json.loads((real / "current" / "targets.yaml").read_bytes())["targets"][0][
+        "image_digest"
+    ]
+    assert runner.invoke(app, [*args, f"current=linux/amd64@{current_digest}"]).exit_code == 0
+    assert json.loads(output.read_bytes()) == json.loads((real / "targets.yaml").read_bytes())
+    assert runner.invoke(app, [*args, "current=linux/amd64"]).exit_code == 2

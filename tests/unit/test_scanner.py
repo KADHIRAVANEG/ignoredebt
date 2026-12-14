@@ -131,3 +131,22 @@ def test_report_mutation_after_validation_prevents_publication(
     with pytest.raises(InputError):
         scan_image(IMAGE, tmp_path / "bundle", cache, "trivy", "linux/amd64")
     assert not (tmp_path / "bundle").exists()
+
+
+@pytest.mark.parametrize("phase", ["version", "image"])
+def test_scanner_timeout_publishes_no_bundle(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, phase: str
+) -> None:
+    cache, _ = prepare(tmp_path, monkeypatch)
+    run = subprocess.run
+
+    def time_out(args: list[str], **kwargs: Any) -> subprocess.CompletedProcess[bytes]:
+        if (phase == "version" and "--version" in args) or (phase == "image" and "image" in args):
+            raise subprocess.TimeoutExpired(args, kwargs["timeout"])
+        return run(args, **kwargs)
+
+    monkeypatch.setattr("ignoredebt.scanner.subprocess.run", time_out)
+    output = tmp_path / "bundle"
+    with pytest.raises(subprocess.TimeoutExpired):
+        scan_image(IMAGE, output, cache, "trivy", "linux/amd64")
+    assert not output.exists()
