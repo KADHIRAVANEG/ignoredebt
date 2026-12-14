@@ -66,6 +66,10 @@ These nine offline tests do not rerun Trivy or refresh its database. The manual 
 
 The manual workflow also requests a separate Linux arm64 scan of the pinned newer Alpine image and reviews its evidence with an empty ignore file. A successful run establishes that the controlled producer and review path worked for that public arm64 image on that run; it does not establish application-image coverage. The arm64 raw bundle is uploaded as a short-lived workflow artifact. Record the actual run outcome before treating this as validated.
 
+## Additional arm64 execution — December 14, 2026
+
+[Live workflow run 49332670750](https://github.com/KADHIRAVANEG/ignoredebt/actions/runs/49332670750) passed on feature commit `06a71dfff78660101095b07b4f498fd01e73439a`. It used checksum-verified Trivy 0.77.0 and a fresh database, then scanned the pinned newer Alpine image for `linux/arm64`. The controlled producer created a bundle, and `check` accepted that bundle with an empty ignore file (exit 0). The downloaded raw report identified `linux/arm64` and the requested repository digest. Its SHA-256 was `b99a70589277fe86291e5a99f2ffbdd0707577716074ce8bff415208f6f50897`, matching stored evidence; the database file digest was `7f6115ba2997f213338e22ba445d7b6bb5e205c0035ab5c6ece230b8d8c28050`. The report contained 14 unique advisory IDs. The workflow artifact expires after seven days. This validates one public arm64 image, not an application-image matrix or an independent maintainer trial.
+
 ## Trust limits
 
 The producer controls process settings and checks report/manifest/metadata identity. Stored bundles remain unsigned and can be forged by someone who controls all inputs; this is not authenticated provenance. The only platform actually exercised live in this run was Linux amd64. Arm64 is accepted by the producer but still needs its own live validation. No private registries, application images, or production credentials were used.
