@@ -4,6 +4,8 @@
 
 The manual [live workflow run 49332670750](https://github.com/KADHIRAVANEG/ignoredebt/actions/runs/49332670750) passed its pinned Trivy 0.77.0 oracle, two-image amd64 capture/review, and an additional controlled `linux/arm64` scan/review of the newer immutable Alpine image. The downloaded arm64 report and evidence bound the requested digest and platform; the exact hashes and limits are recorded in [REAL_TRIVY.md](REAL_TRIVY.md). A separate [main run 49332412604](https://github.com/KADHIRAVANEG/ignoredebt/actions/runs/49332412604) refreshed the amd64 public-image check before this workflow change. Neither run is an independent application-image maintainer trial.
 
+The downloaded arm64 report and evidence were later committed unchanged under `tests/fixtures/real-trivy-arm64/`. A separate three-case offline regression checks the actual finding, report digest failure, and platform mismatch. Its fixed review clock comes from the recorded capture and is not an operational freshness bypass.
+
 The subsequent [live workflow run 49334015892](https://github.com/KADHIRAVANEG/ignoredebt/actions/runs/49334015892) also scanned a pinned public Nginx application-server image and reviewed its `linux/amd64` evidence successfully. Its downloaded report hash, database digest, image identity, and finding count are recorded in [REAL_TRIVY.md](REAL_TRIVY.md). This public-image run does not close the independent maintainer gate.
 
 

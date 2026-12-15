@@ -28,6 +28,7 @@ Work one milestone at a time. Checked items describe implemented work; runtime v
 - [x] Fault-inject database mutation and scanner version/scan timeouts; refuse bundle publication.
 - [x] Add an opt-in manual workflow to repeat live public-image validation.
 - [x] Exercise pinned public Alpine amd64/arm64 and Nginx amd64 images in the live workflow; record exact evidence in [REAL_TRIVY.md](docs/REAL_TRIVY.md).
+- [x] Preserve the public arm64 raw report/evidence as a committed offline regression with matched, tampered, and wrong-platform outcomes.
 
 ## Current milestone: independent maintainer validation
 
@@ -58,7 +59,8 @@ Recruit a Trivy project maintainer who did not implement IgnoreDebt. Have them e
 - [x] Expired/unassigned/overdue review flags, schema-2 reports, UTC boundary and CLI tests.
 - [ ] Optional due-soon reminders and reviewed renewal history, after maintainer feedback.
 - [ ] Windows/macOS invocation and filesystem compatibility tests.
-- [ ] A second real scanner/platform compatibility profile with stored fixtures.
+- [x] A second tested platform with stored real scanner fixtures: public Alpine `linux/arm64` with Trivy 0.77.0.
+- [ ] A second controlled scanner-version profile with real fixtures and compatibility checks.
 
 ## P2: optional features after repeat use
 
