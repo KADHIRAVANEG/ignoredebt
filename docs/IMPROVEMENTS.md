@@ -17,7 +17,7 @@ The controlled Trivy 0.77.0 producer and two-image stored regression suite are i
 | Done | Structured input errors for JSON checks | Consumers can identify which input failed | Versioned codes on stdout for check preflight failures |
 | Done | Platform-aware multi-target manifest builder | Handwritten image matrices can omit targets | Explicit expected matrix, duplicate/missing/platform-conflict tests |
 | Done | Atomic bundle publication and stable snapshots | Linux no-follow reads and no-replace publication are implemented | Mutation, symlink, interrupted-write, and concurrent-publisher regression tests |
-| P1 | More scanner/platform compatibility profiles | Trivy 0.77.0 is the only controlled producer version; arm64 has one public-image run but no stored regression fixture | Real scans and regression fixtures per additional version/platform |
+| P1 | More scanner compatibility profiles | Trivy 0.77.0 is the only controlled producer version; public arm64 now has a stored regression fixture | Real scans and regression fixtures per additional scanner version |
 
 ## Features worth adding after the above
 

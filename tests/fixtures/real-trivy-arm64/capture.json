@@ -1,0 +1,11 @@
+{
+  "source_run": 49332670750,
+  "source_commit": "06a71dfff78660101095b07b4f498fd01e73439a",
+  "image_digest": "sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f",
+  "platform": "linux/arm64",
+  "report_digest": "sha256:b99a70589277fe86291e5a99f2ffbdd0707577716074ce8bff415208f6f50897",
+  "db_digest": "sha256:7f6115ba2997f213338e22ba445d7b6bb5e205c0035ab5c6ece230b8d8c28050",
+  "clock": "2026-12-14T16:17:44.750190+00:00",
+  "finding_count": 14,
+  "selected_finding": "CVE-2026-107493"
+}
