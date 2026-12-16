@@ -1,5 +1,13 @@
 # Verification log
 
+## Experimental alpha package preparation — December 16, 2026
+
+Version `0.2.0a1` was prepared for the Python wheel/source archive and AUR template; npm uses the SemVer equivalent `0.2.0-alpha.1`. The frozen 310-test suite, Ruff lint/format, strict mypy, wheel/source builds, and `twine check` passed locally. A clean Python 3.12 environment installed the wheel, and a packed npm tarball launched that installed CLI successfully. The npm tarball contained only its license, README, launcher, and package metadata.
+
+The AUR template was rendered against a **local, unpublished** source archive for a rehearsal. `makepkg --verifysource` passed its SHA-256 check, and `makepkg --nodeps --cleanbuild` built the wheel, ran all 310 tests on Python 3.14, and produced an Arch package. The first rehearsal exposed installation under the temporary virtual environment; adding `--prefix=/usr` corrected the package layout. The final archive contained `usr/bin/ignoredebt` and `usr/lib/python3.14/site-packages/ignoredebt/__main__.py`, with no temporary-environment path. Dependency checks were skipped for this isolated rehearsal; a clean package environment, `namcap`, the final published source URL/checksum, and AUR submission remain unverified.
+
+No PyPI, npm, or AUR upload was performed. The independent real-project trial remains open for stable release. GitHub private-report notification monitoring is unverified and blocks experimental publication under the current plan. The local npm CLI returned HTTP 401 for `npm whoami` despite the user's browser account, so publishing authentication is not configured in this shell.
+
 ## Internal trial checklist rehearsal — December 16, 2026
 
 The signed wheel from source commit `4ba8a467e89ff88600cb2422906f19179f298601` was installed in a clean environment and exercised against freshly captured public-image evidence and disposable failure cases. The complete results, commands, digests, and limitations are in the [internal rehearsal report](trials/2026-12-16-internal-rehearsal.md). The result is **PARTIAL** because the author operated it and no independent real-project release matrix or participant confirmation exists. The independent maintainer gate remains open.

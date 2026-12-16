@@ -64,14 +64,20 @@ jobs:
         run: |
           python3 - <<'PY'
           import json
+          import re
           import tomllib
           from pathlib import Path
           python_version = tomllib.loads(Path('pyproject.toml').read_text())['project']['version']
           npm_version = json.loads(Path('npm/package.json').read_text())['version']
-          assert python_version == npm_version, (python_version, npm_version)
+          expected_npm_version = re.sub(r'a(\d+)$', r'-alpha.\1', python_version)
+          assert expected_npm_version == npm_version, (python_version, npm_version)
+          aur_template = Path('packaging/aur/PKGBUILD.in').read_text()
+          assert f'pkgver={python_version}\n' in aur_template
+          assert "sha256sums=('__SOURCE_SHA256__')" in aur_template
           PY
           node --check npm/bin/ignoredebt.js
           npm pack --dry-run ./npm
+          bash -n packaging/aur/PKGBUILD.in
           IGNOREDEBT_PYTHON="$(uv run --frozen python -c 'import sys; print(sys.executable)')" \
             node npm/bin/ignoredebt.js --help
 
