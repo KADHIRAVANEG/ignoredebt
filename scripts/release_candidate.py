@@ -233,8 +233,7 @@ def verify_signatures(
             )
         except subprocess.CalledProcessError as exc:
             raise CandidateError(
-                f"GitHub CLI verification failed for {path.name}: "
-                f"{cli_failure_detail(exc.stderr)}"
+                f"GitHub CLI verification failed for {path.name}: {cli_failure_detail(exc.stderr)}"
             ) from exc
         parsed = json.loads(verified.stdout)
         if not isinstance(parsed, list) or not parsed:
