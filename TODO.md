@@ -37,6 +37,7 @@ Recruit a Trivy project maintainer who did not implement IgnoreDebt. Have them e
 ## P0: release gates
 
 - [x] Prepare the [independent maintainer checklist](docs/MAINTAINER_TRIAL.md) and an uncompleted report template.
+- [x] Run an [internal checklist rehearsal](docs/trials/2026-12-16-internal-rehearsal.md) on fresh public-image evidence; result PARTIAL and independent trial still required.
 - [ ] Complete one independent maintainer trial on a real release matrix and record participant confirmation.
 - [x] Pin and review dependency resolution for repeatable development/CI.
 - [x] Audit dependencies and document advisories before a public release.
