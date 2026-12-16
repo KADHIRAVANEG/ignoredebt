@@ -228,7 +228,7 @@ Apache-2.0. See [LICENSE](LICENSE).
 
 See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), the [trust contract](docs/TRUST.md), [dependency audit](docs/audits/2026-12-11/README.md), and [artifact verification](docs/RELEASING.md). Release gates remain tracked in [TODO.md](TODO.md).
 
-Before a public release, complete the [independent maintainer trial](docs/MAINTAINER_TRIAL.md). The [manual signed-candidate workflow](docs/RELEASING.md#manual-signed-candidate-workflow--no-publication) prepares and verifies artifacts without publishing a release; its validate-only mode stays unsigned.
+Before a stable release, complete the [independent maintainer trial](docs/MAINTAINER_TRIAL.md). The experimental `0.2.0a1` candidate is intended to invite that trial and does not claim production validation. The [manual signed-candidate workflow](docs/RELEASING.md#manual-signed-candidate-workflow--no-publication) prepares and verifies artifacts without publishing a release; its validate-only mode stays unsigned.
 
 For registry order, current blockers, and the AUR/npm scope, see the [publishing plan](docs/PUBLISHING.md).
 
