@@ -171,8 +171,6 @@ def verification_command(path: Path, sha: str, bundle: Path) -> list[str]:
         str(path),
         "--repo",
         REPOSITORY,
-        "--signer-workflow",
-        WORKFLOW,
         "--cert-identity",
         "https://github.com/" + WORKFLOW + "@" + REF,
         "--source-ref",

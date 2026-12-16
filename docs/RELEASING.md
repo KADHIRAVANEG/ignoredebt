@@ -51,7 +51,7 @@ The `signed` mode is the default. Signing runs on a separate fresh hosted runner
 
 The build job has only `contents: read`. Only the signing job receives `id-token: write` and `attestations: write`, plus read permissions. Both check out the workflow's exact source SHA without persisted Git credentials. Actions are pinned to full commit SHAs. Dispatch values enter the shell via environment variables and are validated as data. There is no arbitrary checkout ref, external artifact run ID, package publishing credential, or `contents: write` permission.
 
-GitHub signs all four subjects: wheel, source archive, `candidate.json`, and `SHA256SUMS`. Verification requires the exact repository, signer workflow/certificate identity, source ref, source SHA, signer SHA, OIDC issuer, SLSA provenance predicate, and hosted runner policy. The verifier also tests a modified artifact copy and fails if it is accepted. Only after all these checks does the workflow upload `verified-signed-candidate-RUN_ID-ATTEMPT`, containing those four files, `provenance.sigstore.json`, and `verification.json`. Artifacts expire after 14 days; retain approved candidate files separately if needed for a later authorized release.
+GitHub signs all four subjects: wheel, source archive, `candidate.json`, and `SHA256SUMS`. Verification requires the exact repository, workflow certificate identity, source ref, source SHA, signer SHA, OIDC issuer, SLSA provenance predicate, and hosted runner policy. GitHub CLI treats `--cert-identity` and `--signer-workflow` as mutually exclusive; the exact certificate identity includes the workflow path and `main` ref. The verifier also tests a modified artifact copy and fails if it is accepted. Only after all these checks does the workflow upload `verified-signed-candidate-RUN_ID-ATTEMPT`, containing those four files, `provenance.sigstore.json`, and `verification.json`. Artifacts expire after 14 days; retain approved candidate files separately if needed for a later authorized release.
 
 GitHub CLI must support `--source-digest`, `--source-ref`, and `--signer-digest`. Older versions are refused; constraints are never silently removed. A signing-service, permission, verification, or tamper-control failure stops the signed job. The separately retained unsigned build artifact remains unsigned after such a failure.
 
@@ -64,7 +64,6 @@ candidate_sha=REVIEWED_MAIN_SHA
 for candidate_file in ignoredebt-*.whl ignoredebt-*.tar.gz candidate.json SHA256SUMS; do
   gh attestation verify "$candidate_file" \
     --repo KADHIRAVANEG/ignoredebt \
-    --signer-workflow KADHIRAVANEG/ignoredebt/.github/workflows/release-candidate.yml \
     --cert-identity https://github.com/KADHIRAVANEG/ignoredebt/.github/workflows/release-candidate.yml@refs/heads/main \
     --source-ref refs/heads/main \
     --source-digest "$candidate_sha" --signer-digest "$candidate_sha" \
