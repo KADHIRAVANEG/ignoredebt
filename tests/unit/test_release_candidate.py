@@ -216,6 +216,31 @@ def test_verifier_fails_closed(
         )
 
 
+def test_verifier_reports_redacted_cli_failure(
+    candidate: Path, execution: dict[str, str], monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    def run(args: list[str], **options: Any) -> subprocess.CompletedProcess[str]:
+        if "--help" in args:
+            return subprocess.CompletedProcess(
+                args, 0, "--source-digest --source-ref --signer-digest"
+            )
+        raise subprocess.CalledProcessError(
+            1, args, stderr="Error: verification failed with ghp_SecretToken1234567890"
+        )
+
+    monkeypatch.setattr(rc.subprocess, "run", run)
+    with pytest.raises(rc.CandidateError, match="GitHub CLI verification failed") as error:
+        rc.verify_signatures(
+            candidate,
+            VERSION,
+            execution,
+            tmp_path / "bundle",
+            rc.digest((candidate / "candidate.json").read_bytes()),
+        )
+    assert "SecretToken" not in str(error.value)
+    assert "[redacted]" in str(error.value)
+
+
 def test_no_signature_attempt_for_corrupted_artifact(
     candidate: Path, execution: dict[str, str], monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
