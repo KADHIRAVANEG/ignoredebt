@@ -23,7 +23,7 @@ CI retains the wheel, source archive, and SHA256SUMS as downloadable artifacts a
 
 The PyPI project-name endpoint is checked in the dated verification record. A 404 indicates no visible project at check time; it does not reserve a name or guarantee permission to publish. Recheck immediately before a separately authorized release.
 
-Remaining gates: independent real-matrix maintainer trial, a monitored external private vulnerability-reporting route before making the project public, authenticated producer evidence if required by the deployment, and signed release artifacts. No version tag, PyPI package, container registry release, or Marketplace listing is created by these checks.
+Remaining gates: independent real-matrix maintainer trial, confirmation that GitHub security advisory notifications are monitored, authenticated producer evidence if required by the deployment, and signed release artifacts. GitHub private vulnerability reporting is enabled on the public repository. These checks do not publish a PyPI package, container registry release, or Marketplace listing. An older `v0.1.0` Git tag exists, but no GitHub release was published by this procedure.
 
 ## Manual signed candidate workflow — no publication
 
@@ -79,10 +79,10 @@ The bundle carries signatures; `verification.json` is a workflow record, not a s
 
 ### Availability and remaining gates
 
-[GitHub artifact attestations](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations) are available for public repositories on current plans; private/internal repositories require Enterprise Cloud. IgnoreDebt remains private. This change does not upgrade an account, change visibility, enable a new reporting channel, or publish a release. Use validate-only for the current private-repository rehearsal unless an eligible plan is confirmed. A successful validate-only run and mocked verifier tests do not demonstrate real signing.
+[GitHub artifact attestations](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations) are available for public repositories on current plans; private/internal repositories require Enterprise Cloud. IgnoreDebt became public on December 16, 2026, and GitHub private vulnerability reporting was enabled. The signed workflow can now be retried; a successful validate-only run and mocked verifier tests still do not demonstrate real signing.
 
 The signing gate closes only after an actual `signed` run succeeds and an independent download verifies against the reviewed commit, including rejection of a modified artifact. Record that run and verification evidence in VERIFICATION.md. Complete [the independent maintainer trial](MAINTAINER_TRIAL.md) and the monitored private-reporting gate separately. Signing release distributions does not authenticate imported Trivy scan evidence.
 
 Reference: [GitHub CLI verification policy flags](https://cli.github.com/manual/gh_attestation_verify). PyPI Trusted Publishing remains separate, unconfigured publication work.
 
-Observed on December 11, 2026: signed-mode [run 48765009108](https://github.com/KADHIRAVANEG/ignoredebt/actions/runs/48765009108) reached the attestation action, but GitHub rejected persistence because this is a user-owned private repository. An account upgrade alone must not be assumed to resolve this observed restriction. The repository was kept private. A separately authorized public-visibility change followed by a successful signed run is still required for the current repository identity. No verified signed candidate was produced by that run.
+Observed on December 11, 2026: signed-mode [run 48765009108](https://github.com/KADHIRAVANEG/ignoredebt/actions/runs/48765009108) reached the attestation action, but GitHub rejected persistence because this was a user-owned private repository. That historical run produced no verified signed candidate. The repository is now public; a new signed run and independent verification are still required to close the signing gate.
