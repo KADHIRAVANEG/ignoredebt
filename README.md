@@ -1,5 +1,7 @@
 # IgnoreDebt
 
+![IgnoreDebt logo](assets/ignoredebt-logo.svg)
+
 Review Trivy vulnerability exceptions against the scan coverage you actually have.
 
 **Status: pre-release CLI.** Source, real Trivy fixtures, and Linux filesystem hardening are tested. This checkout has not established a published PyPI package, container release, or independently validated production workflow. Do not use a green result as proof that an image is safe.
