@@ -6,8 +6,8 @@ Install the Python CLI into a dedicated environment, then install the launcher:
 
 ```sh
 python3 -m venv ~/.local/share/ignoredebt-venv
-~/.local/share/ignoredebt-venv/bin/python -m pip install ignoredebt
-npm install --global ignoredebt
+~/.local/share/ignoredebt-venv/bin/python -m pip install 'ignoredebt==0.2.0a1'
+npm install --global ignoredebt@next
 IGNOREDEBT_PYTHON=~/.local/share/ignoredebt-venv/bin/python ignoredebt --help
 ```
 
