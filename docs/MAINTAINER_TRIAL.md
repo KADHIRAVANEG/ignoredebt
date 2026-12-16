@@ -7,7 +7,7 @@ This checklist prepares a trial. It is not evidence that a trial has happened. C
 - [ ] Recruit a developer who maintains a project using Trivy and did not implement IgnoreDebt. The author must not operate the trial for them.
 - [ ] Agree on one real project release matrix: every expected image digest, platform, component, and release variant. Record the matrix's source, such as the project's release configuration.
 - [ ] Get permission to inspect the images and retain sanitized trial results. Raw reports, credentials, private image references, and application data stay with the maintainer unless separately approved for sharing.
-- [ ] Give the participant the README, exact candidate source SHA, supported Linux/Python/Trivy profile, and this checklist. While the repository is private, arrange read access privately.
+- [ ] Give the participant the README, exact candidate source SHA, supported Linux/Python/Trivy profile, and this checklist.
 - [ ] Record any assistance. An installation or verdict that required author intervention needs a fresh independent rerun after documentation or code fixes.
 
 The matrix must be independently enumerated. IgnoreDebt cannot detect a target omitted from the manifest; deleting a target entry is not a valid test of missing-evidence detection.
