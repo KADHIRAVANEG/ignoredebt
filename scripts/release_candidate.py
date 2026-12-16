@@ -88,7 +88,7 @@ def read_file(path: Path) -> bytes:
 
 
 def distribution_names(version: str) -> tuple[str, str]:
-    if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+(?:rc[0-9]+)?", version):
+    if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+(?:(?:a|b|rc)[0-9]+)?", version):
         raise CandidateError("Unsupported candidate version")
     return f"ignoredebt-{version}-py3-none-any.whl", f"ignoredebt-{version}.tar.gz"
 
