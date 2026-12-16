@@ -1,5 +1,12 @@
 # Verification log
 
+## Registry preparation and npm launcher — December 16, 2026
+
+- Frozen local suite: **310 pytest tests passed**; Ruff lint and format checks passed; strict mypy passed for 22 source files and `scripts/release_candidate.py`. The wheel and source archive built, and `twine check` passed for both. `pip-audit 2.10.1` reported no known vulnerabilities in the pinned development export when given a dedicated cache directory.
+- Arch compatibility: separate Python 3.14.10 and Python 3.12.15 environments with `ruamel.yaml` 0.19.1, Typer 0.29.3, and packageurl-python 0.17.6 each passed the 310-test suite. The frozen project lock still selects `ruamel.yaml` 0.18.17. These local runs establish compatibility for those exact combinations, not all future Arch updates.
+- Clean wheel installation outside the checkout succeeded. `python -m ignoredebt --help` and the npm launcher invoking that installed wheel both succeeded. An npm tarball contained only `LICENSE`, `README.md`, `bin/ignoredebt.js`, and `package.json`; its installed launcher returned 0 for the matched fixture, 1 for unmatched, and 2 for incomplete and unsupported, with JSON verdicts as expected. A missing configured Python executable returned 2 with a diagnostic.
+- PyPI and npm name endpoints returned 404, and AUR RPC returned zero matches at check time. No name is reserved. The old `v0.1.0` tag points to an earlier commit. No registry package, AUR recipe, or release tag was published by these checks. The independent maintainer trial and monitored private-report response path have not been evidenced; they remain release gates.
+
 ## Independently verified signed candidate — December 16, 2026
 
 The [signed candidate run 49737182333](https://github.com/KADHIRAVANEG/ignoredebt/actions/runs/49737182333) succeeded for reviewed `main` commit `ead5675985f2a5cb38231c433a4661733c9aa152` and uploaded `verified-signed-candidate-49737182333-1`. Its downloaded six-file artifact contained the wheel, source archive, `candidate.json`, `SHA256SUMS`, `provenance.sigstore.json`, and `verification.json`. The manifest bound repository, workflow, ref, commit, run ID, attempt, package version, and distribution hashes.

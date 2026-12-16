@@ -1,6 +1,6 @@
 # Registry publishing plan
 
-The project is a Python CLI. PyPI is its primary package registry; an AUR recipe can install it for Arch users after a source release exists. npm requires a separately maintained JavaScript installer or wrapper and is not part of the current Python distribution.
+The project is a Python CLI. PyPI is its primary package registry; an AUR recipe can install it for Arch users after a source release exists. The `npm/` package is a Node launcher for the separately installed Python CLI.
 
 ```mermaid
 flowchart TD
@@ -12,6 +12,8 @@ flowchart TD
     F --> G[Create AUR PKGBUILD from immutable source archive]
     G --> H[Run makepkg checks and inspect package contents]
     H --> I[Submit AUR recipe]
+    F --> J[Test npm launcher against published Python package]
+    J --> K[Publish npm launcher]
 ```
 
 ## Current preflight
@@ -32,4 +34,4 @@ After a source archive is published and its checksum is known, prepare an `ignor
 
 ## npm
 
-The current source tree has no Node.js application or wrapper. Publishing a `package.json` that merely names the Python package would mislead npm users. If a JavaScript distribution is wanted, define its install behavior, Python requirement, platform support, version synchronization, and tests first, then publish it as a distinct package after review.
+The package in [`npm/`](../npm/) invokes `python -m ignoredebt` through Node's child process API. It does not install Python, the Python package, or Trivy. Users must install the matching PyPI package first and set `IGNOREDEBT_PYTHON` when the default `python3` does not point to that environment. Keep `npm/package.json` and `pyproject.toml` versions equal for each release. After PyPI publication, test the packed npm tarball against the published Python version and inspect `npm pack --dry-run` contents before `npm publish`. The npm package provides Linux support only, matching the documented CLI profile.
