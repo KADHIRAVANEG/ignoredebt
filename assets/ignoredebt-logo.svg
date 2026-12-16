@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 450 112" role="img" aria-labelledby="title description">
+  <title id="title">IgnoreDebt</title>
+  <desc id="description">IgnoreDebt wordmark with an exception list and magnifying glass.</desc>
+  <rect x="4" y="8" width="96" height="96" rx="23" fill="#142238"/>
+  <g fill="none" stroke-linecap="round" stroke-width="5.5">
+    <path d="M42 36h34M42 54h29" stroke="#D9E4EC"/>
+    <path d="M42 73h16" stroke="#F4B544"/>
+    <circle cx="70" cy="72" r="13" stroke="#44D3C5"/>
+    <path d="m80 82 9 9" stroke="#44D3C5"/>
+  </g>
+  <circle cx="28" cy="36" r="3.8" fill="#D9E4EC"/>
+  <circle cx="28" cy="54" r="3.8" fill="#D9E4EC"/>
+  <circle cx="28" cy="73" r="3.8" fill="#F4B544"/>
+  <text x="124" y="66" fill="#142238" font-family="DejaVu Sans, Arial, sans-serif" font-size="45" font-weight="700" letter-spacing="-2">Ignore<tspan fill="#087F79">Debt</tspan></text>
+  <text x="127" y="88" fill="#53677B" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="700" letter-spacing="2.1">REVIEW EXCEPTIONS WITH EVIDENCE</text>
+</svg>
