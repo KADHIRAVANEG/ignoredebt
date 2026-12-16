@@ -1,12 +1,20 @@
 # IgnoreDebt visual identity
 
-The mark shows three exception rows and a lens examining the last row. The amber row signals a review candidate; it does not claim the finding is safe or automatically removed.
+The identity is a compact `iD` monogram paired with a lowercase wordmark. It uses one ink color and a restrained blue dot. There is no pictorial security symbol or secondary slogan.
 
 | Asset | Use |
 | --- | --- |
 | [`ignoredebt-logo.svg`](ignoredebt-logo.svg) | Wordmark on light backgrounds, including the project README. |
 | [`ignoredebt-logo-dark.svg`](ignoredebt-logo-dark.svg) | Wordmark on dark backgrounds. |
 | [`ignoredebt-mark.svg`](ignoredebt-mark.svg) | Square icon for small UI placements. |
+| [`ignoredebt-mark-dark.svg`](ignoredebt-mark-dark.svg) | Square icon for dark surfaces. |
 | [`ignoredebt-mark-512.png`](ignoredebt-mark-512.png) | Raster icon for services that require PNG. |
 
-The SVGs have transparent outer backgrounds. Keep the icon square, leave clear space around it, and use the complete wordmark when the project name needs to be read. The primary colors are deep navy `#142238`, teal `#44D3C5` (dark surfaces) or `#087F79` (light surfaces), amber `#F4B544`, and slate `#53677B`. The logo text uses DejaVu Sans with Arial and generic sans-serif fallbacks; render the SVG to PNG if a platform cannot preserve its appearance.
+The SVGs have transparent backgrounds and path-only lettering, so they do not depend on installed fonts. Use the full wordmark where the project name must be read; use the mark in square icon spaces. Do not stretch, recolor individual letters, or add a badge behind the mark. Leave at least one dot diameter of clear space around it.
+
+| Surface | Ink | Accent dot |
+| --- | --- | --- |
+| Light | `#172733` | `#3E6B8C` |
+| Dark | `#F0F3F5` | `#8CB3CA` |
+
+The wordmark outlines derive from Cantarell at weight 600. Its [SIL Open Font License](CANTARELL-OFL.txt) is included with the assets.
