@@ -1,5 +1,9 @@
 # Verification log
 
+## Internal trial checklist rehearsal — December 16, 2026
+
+The signed wheel from source commit `4ba8a467e89ff88600cb2422906f19179f298601` was installed in a clean environment and exercised against freshly captured public-image evidence and disposable failure cases. The complete results, commands, digests, and limitations are in the [internal rehearsal report](trials/2026-12-16-internal-rehearsal.md). The result is **PARTIAL** because the author operated it and no independent real-project release matrix or participant confirmation exists. The independent maintainer gate remains open.
+
 ## Registry preparation and npm launcher — December 16, 2026
 
 - Hosted [develop CI run 49739688035](https://github.com/KADHIRAVANEG/ignoredebt/actions/runs/49739688035) and [main CI run 49739834893](https://github.com/KADHIRAVANEG/ignoredebt/actions/runs/49739834893) passed on Python 3.11 and 3.12 for the npm launcher increment. Both included frozen tests, lint, formatting, strict types, dependency auditing, wheel installation, workflow lint, and npm packaging/launch checks.

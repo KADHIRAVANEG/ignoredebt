@@ -2,6 +2,8 @@
 
 This checklist prepares a trial. It is not evidence that a trial has happened. Complete [the report template](trials/TEMPLATE.md) with observed results before closing the release gate.
 
+An [author-operated internal rehearsal](trials/2026-12-16-internal-rehearsal.md) exercised the checklist's technical cases on public-image evidence. Its PARTIAL result does not close this independent trial.
+
 ## Participant and scope
 
 - [ ] Recruit a developer who maintains a project using Trivy and did not implement IgnoreDebt. The author must not operate the trial for them.
