@@ -1,6 +1,9 @@
 # IgnoreDebt
 
-![IgnoreDebt logo](assets/ignoredebt-logo.svg)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/ignoredebt-logo-dark.svg">
+  <img src="assets/ignoredebt-logo.svg" alt="IgnoreDebt" width="394">
+</picture>
 
 Review Trivy vulnerability exceptions against the scan coverage you actually have.
 
