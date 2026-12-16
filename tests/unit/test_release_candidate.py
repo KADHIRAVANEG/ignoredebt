@@ -20,7 +20,7 @@ assert SPEC is not None and SPEC.loader is not None
 rc = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(rc)
 SHA = "a" * 40
-VERSION = "0.1.0"
+VERSION = "0.2.0a1"
 
 
 @pytest.fixture
@@ -136,11 +136,21 @@ def test_version_and_oversize_refused(
         rc.validate(candidate, "0.2.0", execution)
     with pytest.raises(rc.CandidateError):
         rc.distribution_names("../escape")
+    with pytest.raises(rc.CandidateError):
+        rc.distribution_names("0.2.0a1/../escape")
     huge = tmp_path / "huge"
     with huge.open("wb") as stream:
         stream.truncate(rc.MAX_FILE + 1)
     with pytest.raises(rc.CandidateError):
         rc.read_file(huge)
+
+
+@pytest.mark.parametrize("version", ["0.2.0a1", "0.2.0b2", "0.2.0rc3", "0.2.0"])
+def test_supported_release_versions(version: str) -> None:
+    assert rc.distribution_names(version) == (
+        f"ignoredebt-{version}-py3-none-any.whl",
+        f"ignoredebt-{version}.tar.gz",
+    )
 
 
 def fake_gh(monkeypatch: pytest.MonkeyPatch, *, failure: str = "") -> list[list[str]]:
