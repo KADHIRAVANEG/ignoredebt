@@ -193,6 +193,15 @@ def verification_command(path: Path, sha: str, bundle: Path) -> list[str]:
     ]
 
 
+def cli_failure_detail(stderr: str | None) -> str:
+    """Expose a bounded diagnostic without copying credentials into CI logs."""
+    if not stderr:
+        return "no GitHub CLI detail"
+    redacted = re.sub(r"(?:gh[pousr]_|github_pat_)[A-Za-z0-9_]+", "[redacted]", stderr)
+    redacted = re.sub(r"Bearer\s+\S+", "Bearer [redacted]", redacted, flags=re.IGNORECASE)
+    return re.sub(r"\s+", " ", redacted).strip()[:240]
+
+
 def verify_signatures(
     directory: Path,
     version: str,
@@ -214,13 +223,19 @@ def verify_signatures(
         raise CandidateError("Upgrade GitHub CLI: commit/ref verification flags are required")
     results = {}
     for path in paths:
-        verified = subprocess.run(
-            verification_command(path, source["commit"], bundle),
-            capture_output=True,
-            text=True,
-            check=True,
-            timeout=120,
-        )
+        try:
+            verified = subprocess.run(
+                verification_command(path, source["commit"], bundle),
+                capture_output=True,
+                text=True,
+                check=True,
+                timeout=120,
+            )
+        except subprocess.CalledProcessError as exc:
+            raise CandidateError(
+                f"GitHub CLI verification failed for {path.name}: "
+                f"{cli_failure_detail(exc.stderr)}"
+            ) from exc
         parsed = json.loads(verified.stdout)
         if not isinstance(parsed, list) or not parsed:
             raise CandidateError("GitHub CLI returned no verified attestations")
@@ -277,7 +292,8 @@ def main() -> None:
             )
             return
     except (ValueError, OSError, subprocess.SubprocessError) as exc:
-        parser.exit(2, f"Candidate validation failed: {type(exc).__name__}\n")
+        detail = str(exc) if isinstance(exc, CandidateError) else type(exc).__name__
+        parser.exit(2, f"Candidate validation failed: {detail}\n")
     print("VERDICT: PASS")
 
 
