@@ -54,10 +54,26 @@ jobs:
       - name: Smoke test packaged CLI
         run: |
           uv run --frozen ignoredebt --help
+          uv run --frozen python -m ignoredebt --help
           uv run --frozen ignoredebt check \
             --ignore tests/fixtures/still-matched/.trivyignore.yaml \
             --manifest tests/fixtures/still-matched/targets.yaml \
             --now 2026-12-05T12:30:00Z
+
+      - name: Check npm launcher package
+        run: |
+          python3 - <<'PY'
+          import json
+          import tomllib
+          from pathlib import Path
+          python_version = tomllib.loads(Path('pyproject.toml').read_text())['project']['version']
+          npm_version = json.loads(Path('npm/package.json').read_text())['version']
+          assert python_version == npm_version, (python_version, npm_version)
+          PY
+          node --check npm/bin/ignoredebt.js
+          npm pack --dry-run ./npm
+          IGNOREDEBT_PYTHON="$(uv run --frozen python -c 'import sys; print(sys.executable)')" \
+            node npm/bin/ignoredebt.js --help
 
       - name: Build wheel and verify clean installation
         run: |
