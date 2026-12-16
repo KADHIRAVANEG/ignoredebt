@@ -1,0 +1,21 @@
+{
+  "name": "ignoredebt",
+  "version": "0.1.0",
+  "description": "Node launcher for the separately installed IgnoreDebt Python CLI",
+  "license": "Apache-2.0",
+  "homepage": "https://github.com/KADHIRAVANEG/ignoredebt",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/KADHIRAVANEG/ignoredebt.git",
+    "directory": "npm"
+  },
+  "bugs": "https://github.com/KADHIRAVANEG/ignoredebt/issues",
+  "keywords": ["trivy", "vulnerability", "python", "cli"],
+  "bin": {
+    "ignoredebt": "bin/ignoredebt.js"
+  },
+  "files": ["bin/ignoredebt.js", "README.md", "LICENSE"],
+  "engines": {"node": ">=20"},
+  "os": ["linux"],
+  "private": false
+}
