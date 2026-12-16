@@ -197,7 +197,8 @@ Use one feature branch per change, based on `develop`. Merge the verified featur
 - [ ] Add authenticated producer provenance if required by users.
 - [x] Check the PyPI name endpoint and build/checksum release candidates; neither reserves the name nor approves publication.
 - [ ] Complete a signed candidate run and independently verify its artifacts before publishing.
-- [ ] Establish a monitored private security reporting route before public release.
+- [x] Enable GitHub private vulnerability reporting on the public repository.
+- [ ] Confirm security advisory notifications are monitored before package publication.
 
 No PyPI, GHCR, Marketplace, or AUR publication is implied by source code or the existing local action/container definitions.
 
@@ -207,7 +208,7 @@ Treat scan exports as potentially sensitive. Reports escape presentation text an
 
 On Linux, inputs are read through bounded, no-follow snapshots and checked again before a result is returned. Tested concurrent changes, replacements, and same-byte rewrites cause evaluation to fail. This is not a transaction across all files: changes after the final check, privileged writers, and hostile filesystems remain outside the guarantee. Producer metadata is trusted, unsigned user input. Digest agreement establishes content integrity against those claims, not provenance, exploitability, or real-world remediation. See [the trust contract](docs/TRUST.md).
 
-For a security issue, use the repository's private reporting facility if enabled; do not post private scan reports or credentials publicly.
+For a security issue, use **Security → Advisories → Report a vulnerability** on the public repository; do not post private scan reports or credentials publicly. See [SECURITY.md](SECURITY.md).
 
 ## License
 

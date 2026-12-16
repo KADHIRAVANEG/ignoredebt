@@ -1,5 +1,9 @@
 # Verification log
 
+## Repository visibility and private reporting — December 16, 2026
+
+The maintainer attempted to make `KADHIRAVANEG/ignoredebt` public with `gh repo edit`, but local GitHub CLI 2.60.1 did not recognize the visibility acknowledgment flag. The repository API update with `private=false` succeeded. Two subsequent repository reads reported public visibility, and `GET /repos/KADHIRAVANEG/ignoredebt/private-vulnerability-reporting` returned `{"enabled":true}` after the reporting endpoint was enabled. A scan of all 46 reachable commit trees found no common credential patterns or suspicious secret filenames; this limited check cannot prove the absence of every sensitive value. Full Git history, commit author email addresses, and GitHub Actions history are public. Security advisory notification monitoring has not been verified. No package publication was performed by this change.
+
 ## Public arm64 producer validation — December 14, 2026
 
 The manual [live workflow run 49332670750](https://github.com/KADHIRAVANEG/ignoredebt/actions/runs/49332670750) passed its pinned Trivy 0.77.0 oracle, two-image amd64 capture/review, and an additional controlled `linux/arm64` scan/review of the newer immutable Alpine image. The downloaded arm64 report and evidence bound the requested digest and platform; the exact hashes and limits are recorded in [REAL_TRIVY.md](REAL_TRIVY.md). A separate [main run 49332412604](https://github.com/KADHIRAVANEG/ignoredebt/actions/runs/49332412604) refreshed the amd64 public-image check before this workflow change. Neither run is an independent application-image maintainer trial.
