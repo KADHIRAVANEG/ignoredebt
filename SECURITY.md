@@ -4,9 +4,9 @@ IgnoreDebt 0.1.0 is a pre-release review tool. Only the current `main` source is
 
 ## Reporting a vulnerability
 
-This repository is currently private. Existing collaborators can open a private repository issue with a sanitized reproducer and request a restricted discussion before providing sensitive details. A private repository issue is visible to repository collaborators; it is not a confidential channel restricted to the security maintainer. Do not include credentials, customer scans, or exploitable production details.
+This repository is public. Report a vulnerability through the repository's **Security → Advisories → Report a vulnerability** flow. GitHub private vulnerability reporting was enabled and verified through its repository API on December 16, 2026. Do not include credentials, customer scans, or exploitable production details in public issues or pull requests.
 
-GitHub private vulnerability reporting is unavailable for this private repository (verified on December 11, 2026). Before public release, the maintainer must enable GitHub private vulnerability reporting on the public repository or publish a monitored private contact. Until that channel exists, an external reporter should request a private contact from the maintainer rather than disclose vulnerability details publicly. No email address or reporting service has been provisioned by this change.
+The maintainer must still confirm that security advisory notifications are monitored and test the response path before package publication. No separate security email address is advertised.
 
 Include the affected commit, operating system, minimal redacted inputs, exact command, observed/expected behavior, and impact. Changes to coverage verdicts, input integrity, output replacement, parser resource bounds, or command injection warrant security review. Dependency findings belong in a private report when they contain an exploitable project-specific reproducer.
 
