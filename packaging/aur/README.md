@@ -1,8 +1,8 @@
 # AUR release recipe
 
-`PKGBUILD.in` is a template for the `ignoredebt` package. Its checksum marker must be replaced with the SHA-256 of the **independently verified source archive for the approved release commit**. Do not submit the template or use `SKIP` for the checksum.
+`PKGBUILD.in` is the reusable template. `PKGBUILD` and `.SRCINFO` are prepared for `0.2.0a1` using the SHA-256 of the source archive from [signed candidate run 49743619360](https://github.com/KADHIRAVANEG/ignoredebt/actions/runs/49743619360), source commit `215795ff224b520c746c8bc0d65436f3eb0316f9`. Do not submit the template or use `SKIP` for the checksum.
 
-After the PyPI source archive is public, copy the template to a clean AUR checkout as `PKGBUILD`, replace `__SOURCE_SHA256__` with the verified archive digest, and run:
+After the exact PyPI source archive is public, copy the prepared `PKGBUILD` and `.SRCINFO` to a clean AUR checkout, recheck the published archive checksum against `bb1da7518468add6e661fbc3d230b64e327a46bd64f80206930bcaeb0880afe1`, and run:
 
 ```sh
 makepkg --verifysource

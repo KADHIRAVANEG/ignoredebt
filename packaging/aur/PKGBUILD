@@ -1,0 +1,29 @@
+# Maintainer: KADHIRAVANEG <https://github.com/KADHIRAVANEG>
+# Render bb1da7518468add6e661fbc3d230b64e327a46bd64f80206930bcaeb0880afe1 from the verified release sdist before AUR submission.
+pkgname=ignoredebt
+pkgver=0.2.0a1
+pkgrel=1
+pkgdesc='Review Trivy vulnerability ignore rules against declared scan evidence'
+arch=('any')
+url='https://github.com/KADHIRAVANEG/ignoredebt'
+license=('Apache-2.0')
+depends=('python' 'python-typer' 'python-ruamel-yaml' 'python-packageurl-python')
+makedepends=('python-build' 'python-installer' 'python-hatchling' 'python-wheel')
+checkdepends=('python-pytest')
+source=("https://files.pythonhosted.org/packages/source/i/ignoredebt/ignoredebt-${pkgver}.tar.gz")
+sha256sums=('bb1da7518468add6e661fbc3d230b64e327a46bd64f80206930bcaeb0880afe1')
+
+build() {
+  cd "${srcdir}/ignoredebt-${pkgver}"
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd "${srcdir}/ignoredebt-${pkgver}"
+  PYTHONPATH=src python -m pytest -q
+}
+
+package() {
+  cd "${srcdir}/ignoredebt-${pkgver}"
+  python -m installer --destdir="${pkgdir}" --prefix=/usr dist/*.whl
+}

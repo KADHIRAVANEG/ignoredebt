@@ -206,7 +206,7 @@ Use one feature branch per change, based on `develop`. Merge the verified featur
 - [ ] Extend advanced glob syntax and additional PURL types only with oracle tests.
 - [ ] Add authenticated producer provenance if required by users.
 - [x] Check the PyPI name endpoint and build/checksum release candidates; neither reserves the name nor approves publication.
-- [x] Complete a signed candidate run and independently verify its artifacts; this verifies commit `ead5675`, not a publication.
+- [x] Complete a signed candidate run and independently verify its artifacts; the `0.2.0a1` candidate verifies commit `215795f`, not a publication.
 - [x] Enable GitHub private vulnerability reporting on the public repository.
 - [ ] Confirm security advisory notifications are monitored before package publication.
 
