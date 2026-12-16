@@ -23,9 +23,27 @@ CI retains the wheel, source archive, and SHA256SUMS as downloadable artifacts a
 
 The PyPI project-name endpoint is checked in the dated verification record. A 404 indicates no visible project at check time; it does not reserve a name or guarantee permission to publish. Recheck immediately before a separately authorized release.
 
-Remaining gates: independent real-matrix maintainer trial, confirmation that GitHub security advisory notifications are monitored, authenticated producer evidence if required by the deployment, and signed release artifacts. GitHub private vulnerability reporting is enabled on the public repository. These checks do not publish a PyPI package, container registry release, or Marketplace listing. An older `v0.1.0` Git tag exists, but no GitHub release was published by this procedure.
+Remaining gates: independent real-matrix maintainer trial, confirmation that GitHub security advisory notifications are monitored, authenticated producer evidence if required by the deployment, and a signed artifact for the exact release source commit. A candidate from commit `ead5675` passed independent verification on December 16, 2026; later source changes require a new candidate. GitHub private vulnerability reporting is enabled on the public repository. These checks do not publish a PyPI package, container registry release, or Marketplace listing. An older `v0.1.0` Git tag exists, but no GitHub release was published by this procedure.
 
 ## Manual signed candidate workflow — no publication
+
+```mermaid
+flowchart TD
+    A[Review main SHA] --> B[Manual dispatch with expected SHA]
+    B --> C{Build and validation pass?}
+    C -- No --> X[Stop; no signed candidate]
+    C -- Yes --> D{Mode}
+    D -- validate-only --> U[Upload unsigned rehearsal artifact]
+    D -- signed --> S[Fresh signing runner checks artifact ID and manifest digest]
+    S --> T[Attest wheel, source archive, manifest, checksums]
+    T --> V{Identity, source SHA, policy, and tamper checks pass?}
+    V -- No --> X
+    V -- Yes --> W[Upload verified signed candidate]
+    W --> I[Independent download and verification]
+    I --> R{All release gates and separate publication approval complete?}
+    R -- No --> H[Hold publication]
+    R -- Yes --> P[Separate publication process]
+```
 
 The [release-candidate workflow](../.github/workflows/release-candidate.yml) uses the repository's GitHub Actions OIDC identity and Sigstore-backed GitHub attestations. It does not create Git tags, GitHub releases, PyPI/GHCR uploads, or Marketplace listings. It uploads short-lived workflow artifacts only. Attestation creation itself registers signed provenance with GitHub; it is not a package release. For public repositories the signing infrastructure also records transparency information publicly.
 
@@ -78,10 +96,10 @@ The bundle carries signatures; `verification.json` is a workflow record, not a s
 
 ### Availability and remaining gates
 
-[GitHub artifact attestations](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations) are available for public repositories on current plans; private/internal repositories require Enterprise Cloud. IgnoreDebt became public on December 16, 2026, and GitHub private vulnerability reporting was enabled. The signed workflow can now be retried; a successful validate-only run and mocked verifier tests still do not demonstrate real signing.
+[GitHub artifact attestations](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations) are available for public repositories on current plans; private/internal repositories require Enterprise Cloud. IgnoreDebt became public on December 16, 2026, and GitHub private vulnerability reporting was enabled. The [signed run 49737182333](https://github.com/KADHIRAVANEG/ignoredebt/actions/runs/49737182333) succeeded for commit `ead5675`, and its downloaded artifacts passed independent verification. A successful validate-only run and mocked verifier tests alone do not demonstrate real signing.
 
 The signing gate closes only after an actual `signed` run succeeds and an independent download verifies against the reviewed commit, including rejection of a modified artifact. Record that run and verification evidence in VERIFICATION.md. Complete [the independent maintainer trial](MAINTAINER_TRIAL.md) and the monitored private-reporting gate separately. Signing release distributions does not authenticate imported Trivy scan evidence.
 
 Reference: [GitHub CLI verification policy flags](https://cli.github.com/manual/gh_attestation_verify). PyPI Trusted Publishing remains separate, unconfigured publication work.
 
-Observed on December 11, 2026: signed-mode [run 48765009108](https://github.com/KADHIRAVANEG/ignoredebt/actions/runs/48765009108) reached the attestation action, but GitHub rejected persistence because this was a user-owned private repository. That historical run produced no verified signed candidate. The repository is now public; a new signed run and independent verification are still required to close the signing gate.
+Observed on December 11, 2026: signed-mode [run 48765009108](https://github.com/KADHIRAVANEG/ignoredebt/actions/runs/48765009108) reached the attestation action, but GitHub rejected persistence because this was a user-owned private repository. That historical run produced no verified signed candidate. The later public-repository run and independent verification are recorded in [VERIFICATION.md](VERIFICATION.md).

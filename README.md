@@ -156,12 +156,22 @@ Exit codes: **0** complete/no unmatched or lifecycle review issues; **1** comple
 
 ## Architecture
 
-```text
-Ignore YAML + target manifest + reports + producer claims
-  -> bounded data-only parsers
-  -> evidence integrity, freshness, and coverage gate
-  -> supported ID matching
-  -> terminal / versioned JSON / escaped Markdown
+```mermaid
+flowchart TD
+    A[Ignore YAML and declared target matrix] --> C[Bounded input parsing]
+    B[Scan reports and producer claims] --> C
+    C --> D{Evidence integrity, freshness, and coverage complete?}
+    D -- No --> E[Incomplete or invalid: exit 2]
+    D -- Yes --> F{Supported rule semantics?}
+    F -- No --> G[Unsupported rule verdict]
+    F -- Yes --> H[Match IDs across declared targets]
+    H --> I{Unmatched rules or lifecycle issues?}
+    I -- Yes --> J[Review candidates: exit 1]
+    I -- No --> K[Complete review: exit 0]
+    E --> L[Terminal, JSON, or escaped Markdown]
+    G --> L
+    J --> L
+    K --> L
 ```
 
 Python, Typer, ruamel.yaml, pytest, Ruff, and mypy. No live network calls or automatic deletion are performed by the review command.
@@ -196,7 +206,7 @@ Use one feature branch per change, based on `develop`. Merge the verified featur
 - [ ] Extend advanced glob syntax and additional PURL types only with oracle tests.
 - [ ] Add authenticated producer provenance if required by users.
 - [x] Check the PyPI name endpoint and build/checksum release candidates; neither reserves the name nor approves publication.
-- [ ] Complete a signed candidate run and independently verify its artifacts before publishing.
+- [x] Complete a signed candidate run and independently verify its artifacts; this verifies commit `ead5675`, not a publication.
 - [x] Enable GitHub private vulnerability reporting on the public repository.
 - [ ] Confirm security advisory notifications are monitored before package publication.
 

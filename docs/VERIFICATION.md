@@ -1,5 +1,11 @@
 # Verification log
 
+## Independently verified signed candidate — December 16, 2026
+
+The [signed candidate run 49737182333](https://github.com/KADHIRAVANEG/ignoredebt/actions/runs/49737182333) succeeded for reviewed `main` commit `ead5675985f2a5cb38231c433a4661733c9aa152` and uploaded `verified-signed-candidate-49737182333-1`. Its downloaded six-file artifact contained the wheel, source archive, `candidate.json`, `SHA256SUMS`, `provenance.sigstore.json`, and `verification.json`. The manifest bound repository, workflow, ref, commit, run ID, attempt, package version, and distribution hashes.
+
+Independent verification used checksum-verified GitHub CLI 2.107.0 and the command in [RELEASING.md](RELEASING.md#verify-downloaded-candidates-independently), with the reviewed commit pinned as both source and signer digest. All four subjects passed Sigstore bundle verification with the repository, workflow certificate identity, `main` ref, OIDC issuer, SLSA predicate, and hosted-runner constraints. `sha256sum --check SHA256SUMS` passed for the manifest, wheel, and source archive. Appending one byte to a copied wheel caused independent attestation verification to exit 1. The workflow's own verification and this separate download agree. This closes the signing check for that exact source commit only; no package was published.
+
 ## Repository visibility and private reporting — December 16, 2026
 
 The maintainer attempted to make `KADHIRAVANEG/ignoredebt` public with `gh repo edit`, but local GitHub CLI 2.60.1 did not recognize the visibility acknowledgment flag. The repository API update with `private=false` succeeded. Two subsequent repository reads reported public visibility, and `GET /repos/KADHIRAVANEG/ignoredebt/private-vulnerability-reporting` returned `{"enabled":true}` after the reporting endpoint was enabled. A scan of all 46 reachable commit trees found no common credential patterns or suspicious secret filenames; this limited check cannot prove the absence of every sensitive value. Full Git history, commit author email addresses, and GitHub Actions history are public. Security advisory notification monitoring has not been verified. No package publication was performed by this change.
