@@ -187,7 +187,7 @@ def test_verifier_checks_all_subjects_and_uses_strict_identity(
         assert command[command.index("--source-digest") + 1] == SHA
         assert command[command.index("--signer-digest") + 1] == SHA
         assert command[command.index("--source-ref") + 1] == rc.REF
-        assert command[command.index("--signer-workflow") + 1] == rc.WORKFLOW
+        assert "--signer-workflow" not in command
         assert (
             command[command.index("--cert-identity") + 1]
             == "https://github.com/" + rc.WORKFLOW + "@" + rc.REF
