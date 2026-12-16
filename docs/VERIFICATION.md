@@ -1,5 +1,13 @@
 # Verification log
 
+## Independently verified experimental alpha candidate — December 16, 2026
+
+Hosted [develop CI run 49743352418](https://github.com/KADHIRAVANEG/ignoredebt/actions/runs/49743352418) and [main CI run 49743477965](https://github.com/KADHIRAVANEG/ignoredebt/actions/runs/49743477965) passed after the alpha-version verifier fix, including 314 tests on Python 3.11/3.12. The [signed candidate run 49743619360](https://github.com/KADHIRAVANEG/ignoredebt/actions/runs/49743619360) then passed build and signing for exact source commit `215795ff224b520c746c8bc0d65436f3eb0316f9` and uploaded `verified-signed-candidate-49743619360-1`.
+
+The downloaded `0.2.0a1` wheel, source archive, `candidate.json`, and `SHA256SUMS` all passed independent GitHub CLI 2.107.0 verification against the exact repository, workflow certificate identity, main ref, source/signer SHA, OIDC issuer, SLSA provenance predicate, and hosted-runner policy. `sha256sum --check SHA256SUMS` passed; a one-byte wheel mutation failed verification (exit 1). Wheel SHA-256: `0525c7910ddb1f5d84b489f801266e6c2a47e9bf67476e64d93dfda7e2eaa18b`. Source archive SHA-256: `bb1da7518468add6e661fbc3d230b64e327a46bd64f80206930bcaeb0880afe1`.
+
+The prepared AUR recipe used that exact signed source archive in a local `file://` rehearsal. `makepkg --verifysource` passed, and `makepkg --nodeps --cleanbuild` built the package and ran 314 tests on Python 3.14. The archive contained `usr/bin/ignoredebt` and the installed module under `/usr/lib/python3.14/site-packages/`, with no temporary-environment path. This rehearsal skipped pacman dependency checks and did not fetch from PyPI; remote source retrieval, `namcap`, and AUR submission remain open. No registry upload, tag, or GitHub release occurred.
+
 ## Experimental alpha package preparation — December 16, 2026
 
 Version `0.2.0a1` was prepared for the Python wheel/source archive and AUR template; npm uses the SemVer equivalent `0.2.0-alpha.1`. The frozen 310-test suite, Ruff lint/format, strict mypy, wheel/source builds, and `twine check` passed locally. A clean Python 3.12 environment installed the wheel, and a packed npm tarball launched that installed CLI successfully. The npm tarball contained only its license, README, launcher, and package metadata.
