@@ -1,5 +1,13 @@
 # Verification log
 
+## Private reporting and release artifact recheck — December 18, 2026
+
+The maintainer enabled **Watch → Custom → Security alerts** for the public repository; watched-repository notifications were already configured for GitHub and email. A separate `JOKER-53` account submitted [GHSA-gv6p-6rwh-5996](https://github.com/KADHIRAVANEG/ignoredebt/security/advisories/GHSA-gv6p-6rwh-5996) with `TEST ONLY` in the summary and an explicit statement that no vulnerability was alleged. The maintainer's Gmail inbox received the GitHub notification at 06:01 UTC on December 18. The `KADHIRAVANEG` account replied in the private advisory, then closed it without accepting or publishing it. This verifies delivery to that mailbox and the private response path at test time; it does not guarantee future email delivery.
+
+The still-available [signed candidate run 49743619360](https://github.com/KADHIRAVANEG/ignoredebt/actions/runs/49743619360) was downloaded again. `sha256sum --check` passed for the manifest, wheel, and source archive. A checksum-verified GitHub CLI 2.107.0 independently verified all four signed subjects against the repository, workflow identity, `main` ref, exact source/signer SHA `215795ff224b520c746c8bc0d65436f3eb0316f9`, OIDC issuer, SLSA predicate, and hosted-runner requirement. Twine 7.0.0 accepted the wheel and source archive; local Twine 6.2.0 rejected their Metadata-Version 2.5. A clean Python 3.12 environment installed the signed wheel with hash-pinned runtime dependencies and ran `ignoredebt --help`. `npm pack --dry-run --json` listed only `LICENSE`, `README.md`, `bin/ignoredebt.js`, and `package.json` for `0.2.0-alpha.1`.
+
+The PyPI `ignoredebt` endpoint returned 404, npm returned 404 for the package name, and AUR search returned zero names on December 18. Names remain unreserved. No registry package, AUR recipe, Git tag, or GitHub release was published by this recheck. PyPI publishing credentials are absent from this shell and `npm whoami` returns 401; these account authentication steps block the respective uploads.
+
 ## Independently verified experimental alpha candidate — December 16, 2026
 
 Hosted [develop CI run 49743352418](https://github.com/KADHIRAVANEG/ignoredebt/actions/runs/49743352418) and [main CI run 49743477965](https://github.com/KADHIRAVANEG/ignoredebt/actions/runs/49743477965) passed after the alpha-version verifier fix, including 314 tests on Python 3.11/3.12. The [signed candidate run 49743619360](https://github.com/KADHIRAVANEG/ignoredebt/actions/runs/49743619360) then passed build and signing for exact source commit `215795ff224b520c746c8bc0d65436f3eb0316f9` and uploaded `verified-signed-candidate-49743619360-1`.
