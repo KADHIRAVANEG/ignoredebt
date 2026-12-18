@@ -1,5 +1,13 @@
 # Verification log
 
+## Fresh signed alpha candidate — December 18, 2026
+
+After the private-report gate was recorded, [develop CI 50237097765](https://github.com/KADHIRAVANEG/ignoredebt/actions/runs/50237097765) and [main CI 50237247653](https://github.com/KADHIRAVANEG/ignoredebt/actions/runs/50237247653) passed on Python 3.11 and 3.12. [Signed candidate run 50237374024](https://github.com/KADHIRAVANEG/ignoredebt/actions/runs/50237374024) passed build and signing for exact `main` source commit `b9a82d2bca26abbefbd94948c35fd7d64a380617`, including the current README artwork and private-report record. The artifact is `verified-signed-candidate-50237374024-1`.
+
+An independent download passed `sha256sum --check SHA256SUMS`. Checksum-verified GitHub CLI 2.107.0 verified the wheel, source archive, `candidate.json`, and `SHA256SUMS` against the exact repository, workflow identity, main ref, source/signer SHA, OIDC issuer, SLSA predicate, and hosted-runner requirement. Appending one byte to a copied wheel caused verification to fail. Twine 7.0.0 accepted both distributions. The wheel installed in a clean Python 3.12 environment, and the npm launcher invoked that installed wheel successfully. Wheel SHA-256: `c65ce8542ac5e8cc86317c10e46312c8cae76bc0ff733257df26fcf95c340d57`. Source archive SHA-256: `02b5366ea426e1aa25819b684a1f97fc7d5b126e7a1351c25e532eaaa9ada215`. The AUR recipe now pins this source hash, and a local `makepkg --verifysource` passed against the signed archive; fetching it from PyPI and submitting to AUR still await PyPI publication.
+
+No registry upload, tag, or GitHub release occurred. The verified bytes are stored locally under `/tmp/ignoredebt-alpha-50237374024` for this session and in the GitHub Actions artifact until expiry. The signed source commit remains `b9a82d2`; this later documentation update does not change those signed bytes.
+
 ## Private reporting and release artifact recheck — December 18, 2026
 
 The maintainer enabled **Watch → Custom → Security alerts** for the public repository; watched-repository notifications were already configured for GitHub and email. A separate `JOKER-53` account submitted [GHSA-gv6p-6rwh-5996](https://github.com/KADHIRAVANEG/ignoredebt/security/advisories/GHSA-gv6p-6rwh-5996) with `TEST ONLY` in the summary and an explicit statement that no vulnerability was alleged. The maintainer's Gmail inbox received the GitHub notification at 06:01 UTC on December 18. The `KADHIRAVANEG` account replied in the private advisory, then closed it without accepting or publishing it. This verifies delivery to that mailbox and the private response path at test time; it does not guarantee future email delivery.

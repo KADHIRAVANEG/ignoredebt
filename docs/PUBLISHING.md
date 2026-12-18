@@ -22,8 +22,8 @@ flowchart TD
 ## Current preflight
 
 - The `v0.1.0` tag points to `28bd077fa37915777208d773af62e950cf9e8df0`, an older commit than current `main`. The experimental candidate is version `0.2.0a1` on PyPI/AUR and `0.2.0-alpha.1` on npm. Tag only the approved release commit; do not reuse or move the existing tag.
-- The independently verified alpha candidate in [VERIFICATION.md](VERIFICATION.md) is bound to `215795ff224b520c746c8bc0d65436f3eb0316f9`. Its wheel and source archive are version `0.2.0a1`. It is not a signature for later commits or rebuilt bytes.
-- On December 16, 2026, the `ignoredebt` name returned 404 from the PyPI and npm package endpoints, and the AUR RPC returned zero matching packages. These checks do not reserve names. Recheck at publication time.
+- The latest independently verified alpha candidate in [VERIFICATION.md](VERIFICATION.md) is bound to `b9a82d2bca26abbefbd94948c35fd7d64a380617` (signed run `50237374024`). Its wheel and source archive are version `0.2.0a1`. It is not a signature for later commits or rebuilt bytes.
+- On December 18, 2026, the `ignoredebt` name returned 404 from the PyPI and npm package endpoints, and the AUR RPC returned zero matching packages. These checks do not reserve names. Recheck at publication time.
 - Arch's current `python` is 3.14.10 and `python-ruamel-yaml` is 0.19.1. A local 310-test run passed with those versions plus Arch's current Typer and packageurl-python versions. Hosted CI still covers Python 3.11 and 3.12 with the frozen 0.18.17 YAML dependency.
 - The independent real-project maintainer trial remains open and will be sought from experimental users before any stable release. The private-report email notification and maintainer response path passed a clearly labeled test on December 18; see [VERIFICATION.md](VERIFICATION.md). No registry upload has occurred.
 
