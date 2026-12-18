@@ -15,6 +15,6 @@ pkgbase = ignoredebt
 	depends = python-ruamel-yaml
 	depends = python-packageurl-python
 	source = https://files.pythonhosted.org/packages/source/i/ignoredebt/ignoredebt-0.2.0a1.tar.gz
-	sha256sums = bb1da7518468add6e661fbc3d230b64e327a46bd64f80206930bcaeb0880afe1
+	sha256sums = 02b5366ea426e1aa25819b684a1f97fc7d5b126e7a1351c25e532eaaa9ada215
 
 pkgname = ignoredebt
