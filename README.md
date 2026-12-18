@@ -213,7 +213,7 @@ Use one feature branch per change, based on `develop`. Merge the verified featur
 - [x] Check the PyPI name endpoint and build/checksum release candidates; neither reserves the name nor approves publication.
 - [x] Complete a signed candidate run and independently verify its artifacts; the `0.2.0a1` candidate verifies commit `215795f`, not a publication.
 - [x] Enable GitHub private vulnerability reporting on the public repository.
-- [ ] Confirm security advisory notifications are monitored before package publication.
+- [x] Confirm security advisory notifications are monitored and the private response path works (December 18 test; see [verification log](docs/VERIFICATION.md)).
 
 No PyPI, GHCR, Marketplace, or AUR publication is implied by source code or the existing local action/container definitions.
 

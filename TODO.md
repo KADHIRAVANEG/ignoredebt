@@ -46,7 +46,7 @@ Recruit a Trivy project maintainer who did not implement IgnoreDebt. Have them e
 - [x] Exercise actual Python 3.11 and 3.12 CI and clean wheel installation (GitHub CI run 48247084128).
 - [x] Add SECURITY.md/CONTRIBUTING.md and document the reporting route.
 - [x] Make the repository public and enable GitHub private vulnerability reporting (verified December 16, 2026).
-- [ ] Confirm security advisory notifications are monitored and test the response path before package publication.
+- [x] Confirm security advisory notifications are monitored and test the response path before package publication (December 18; see [verification log](docs/VERIFICATION.md)).
 - [x] Check PyPI name endpoint (404 on December 11, 2026) and build/checksum release candidates.
 - [x] Implement a manual signed-candidate workflow using the repository GitHub Actions identity, strict verification, and a separate unsigned rehearsal mode.
 - [x] Complete a real signed run and independent artifact/tamper verification for the `0.2.0a1` source commit `215795f` ([evidence](docs/VERIFICATION.md)); repeat for any later release source commit.
