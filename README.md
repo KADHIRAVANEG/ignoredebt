@@ -9,6 +9,18 @@ Review Trivy vulnerability exceptions against the scan coverage you actually hav
 
 **Status: experimental alpha CLI.** [`ignoredebt==0.2.0a1`](https://pypi.org/project/ignoredebt/0.2.0a1/) is published on PyPI. Source, real Trivy fixtures, and Linux filesystem hardening are tested. The project has no container release or independently validated production workflow. Do not use a green result as proof that an image is safe.
 
+The same alpha is available as the [AUR `ignoredebt` recipe](https://aur.archlinux.org/packages/ignoredebt). The [npm `ignoredebt` launcher](https://www.npmjs.com/package/ignoredebt/v/0.2.0-alpha.1) requires a separate Python installation; npm alone does not install the CLI.
+
+## Demo video
+
+Click the preview to watch the real, captioned demonstration.
+
+<p align="center">
+  <a href="docs/media/ignoredebt-demo.mp4">
+    <img src="docs/media/ignoredebt-demo.gif" alt="Vulnerability exception review video preview" width="920">
+  </a>
+</p>
+
 ## Why it exists
 
 An ignore rule may stop matching the web image while still matching a worker. IgnoreDebt checks a declared matrix of exported scans before identifying an unmatched rule for human review. Missing evidence blocks a complete result.
@@ -225,7 +237,7 @@ Use one feature branch per change, based on `develop`. Merge the verified featur
 - [x] Enable GitHub private vulnerability reporting on the public repository.
 - [x] Confirm security advisory notifications are monitored and the private response path works (December 18 test; see [verification log](docs/VERIFICATION.md)).
 
-The experimental PyPI alpha is public. GHCR, Marketplace, and AUR publication are still separate release work; the local action/container definitions do not imply their publication.
+The experimental PyPI, npm, and AUR alpha packages are public. GHCR and Marketplace publication remain separate release work; the local action/container definitions do not imply their publication.
 
 ## Security and limitations
 
