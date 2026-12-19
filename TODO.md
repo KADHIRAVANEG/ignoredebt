@@ -1,6 +1,6 @@
 # IgnoreDebt TODO and release plan
 
-Work one milestone at a time. Checked items describe implemented work; runtime verification is recorded separately in [docs/VERIFICATION.md](docs/VERIFICATION.md). The experimental PyPI alpha does not imply production certification or publication on other platforms.
+Work one milestone at a time. Checked items describe implemented work; runtime verification is recorded separately in [docs/VERIFICATION.md](docs/VERIFICATION.md). The experimental PyPI, npm, and AUR alpha packages do not imply production certification.
 
 ## Completed foundation
 
@@ -77,6 +77,6 @@ Recruit a Trivy project maintainer who did not implement IgnoreDebt. Have them e
 
 ## Publishing and branching
 
-Use one feature branch per change from `develop`. Integrate verified increments into `develop` for testing, promote them to showcase branch `main` after CI passes, and delete the merged feature branch. Do not rewrite history. A source merge is not a release approval. The PyPI alpha is published; GHCR/Marketplace/AUR publication and version tags remain separate release work.
+Use one feature branch per change from `develop`. Integrate verified increments into `develop` for testing, promote them to showcase branch `main` after CI passes, and delete the merged feature branch. Do not rewrite history. A source merge is not a release approval. The experimental PyPI, npm, and AUR packages are published; GHCR/Marketplace publication and version tags remain separate release work.
 
 Do not build a dashboard or automatic remediation platform before repeat CLI use. See [prioritized suggestions](docs/IMPROVEMENTS.md) for rationale and acceptance evidence.

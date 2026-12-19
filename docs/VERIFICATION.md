@@ -1,5 +1,11 @@
 # Verification log
 
+## AUR alpha package preflight — December 19, 2026
+
+The prepared `PKGBUILD` downloaded the public PyPI `ignoredebt-0.2.0a1.tar.gz` and `makepkg --verifysource` passed SHA-256 `02b5366ea426e1aa25819b684a1f97fc7d5b126e7a1351c25e532eaaa9ada215`. With current Arch build and runtime dependencies installed, `makepkg --cleanbuild` built the wheel, ran all 314 tests on Python 3.14, and produced `ignoredebt-0.2.0a1-1-any.pkg.tar.zst`. `makepkg --printsrcinfo` matched the committed `.SRCINFO`. `namcap` reported only false-positive unresolved imports of modules within `ignoredebt` and no other findings. The package contained `usr/bin/ignoredebt` and the Python module under `/usr/lib/python3.14/site-packages`; the extracted package CLI ran `--help` with system Python. This was a local build with the installed Arch dependencies, not a clean chroot build.
+
+The public [AUR package page](https://aur.archlinux.org/packages/ignoredebt) listed `ignoredebt 0.2.0a1-1` on December 19. The public AUR `PKGBUILD` and `.SRCINFO` had the same SHA-256 hashes as the reviewed files in this repository. This verifies that the recipe is visible and unchanged at inspection time; it does not establish every user's build environment.
+
 ## PyPI and npm alpha publication — December 19, 2026
 
 PyPI accepted `ignoredebt==0.2.0a1`. The public [PyPI release](https://pypi.org/project/ignoredebt/0.2.0a1/) lists wheel SHA-256 `c65ce8542ac5e8cc86317c10e46312c8cae76bc0ff733257df26fcf95c340d57` and source archive SHA-256 `02b5366ea426e1aa25819b684a1f97fc7d5b126e7a1351c25e532eaaa9ada215`, matching the independently verified signed candidate. A clean Python 3.12 environment installed that version from PyPI and ran `ignoredebt --help`. The published source archive was fetched again and its checksum matched the AUR `PKGBUILD`; `makepkg --verifysource` passed against the PyPI URL.
