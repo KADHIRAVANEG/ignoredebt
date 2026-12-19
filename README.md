@@ -11,6 +11,16 @@ Review Trivy vulnerability exceptions against the scan coverage you actually hav
 
 The same alpha is available as the [AUR `ignoredebt` recipe](https://aur.archlinux.org/packages/ignoredebt). The [npm `ignoredebt` launcher](https://www.npmjs.com/package/ignoredebt/v/0.2.0-alpha.1) requires a separate Python installation; npm alone does not install the CLI.
 
+## Demo video
+
+Click the preview to watch the real, captioned demonstration.
+
+<p align="center">
+  <a href="docs/media/ignoredebt-demo.mp4">
+    <img src="docs/media/ignoredebt-demo.gif" alt="Vulnerability exception review video preview" width="920">
+  </a>
+</p>
+
 ## Why it exists
 
 An ignore rule may stop matching the web image while still matching a worker. IgnoreDebt checks a declared matrix of exported scans before identifying an unmatched rule for human review. Missing evidence blocks a complete result.
