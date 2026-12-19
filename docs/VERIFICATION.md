@@ -1,5 +1,11 @@
 # Verification log
 
+## PyPI and npm alpha publication — December 19, 2026
+
+PyPI accepted `ignoredebt==0.2.0a1`. The public [PyPI release](https://pypi.org/project/ignoredebt/0.2.0a1/) lists wheel SHA-256 `c65ce8542ac5e8cc86317c10e46312c8cae76bc0ff733257df26fcf95c340d57` and source archive SHA-256 `02b5366ea426e1aa25819b684a1f97fc7d5b126e7a1351c25e532eaaa9ada215`, matching the independently verified signed candidate. A clean Python 3.12 environment installed that version from PyPI and ran `ignoredebt --help`. The published source archive was fetched again and its checksum matched the AUR `PKGBUILD`; `makepkg --verifysource` passed against the PyPI URL.
+
+The `joker53` npm account submitted `ignoredebt@0.2.0-alpha.1` with the `next` tag. npm initially exposed only a `0.0.0-stage` placeholder while processing. The actual [npm version](https://www.npmjs.com/package/ignoredebt/v/0.2.0-alpha.1) then became public. Both `next` and `latest` currently resolve to the alpha. The public tarball SHA-1 `295112c4e4053a0df0554ad9297d4a982172426a` matches the prepared tarball; the fetched archive contains only `LICENSE`, `README.md`, `bin/ignoredebt.js`, and `package.json`. A clean npm install launched the separately installed PyPI CLI successfully.
+
 ## Fresh signed alpha candidate — December 18, 2026
 
 After the private-report gate was recorded, [develop CI 50237097765](https://github.com/KADHIRAVANEG/ignoredebt/actions/runs/50237097765) and [main CI 50237247653](https://github.com/KADHIRAVANEG/ignoredebt/actions/runs/50237247653) passed on Python 3.11 and 3.12. [Signed candidate run 50237374024](https://github.com/KADHIRAVANEG/ignoredebt/actions/runs/50237374024) passed build and signing for exact `main` source commit `b9a82d2bca26abbefbd94948c35fd7d64a380617`, including the current README artwork and private-report record. The artifact is `verified-signed-candidate-50237374024-1`.

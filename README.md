@@ -7,11 +7,21 @@
 
 Review Trivy vulnerability exceptions against the scan coverage you actually have.
 
-**Status: pre-release CLI.** Source, real Trivy fixtures, and Linux filesystem hardening are tested. This checkout has not established a published PyPI package, container release, or independently validated production workflow. Do not use a green result as proof that an image is safe.
+**Status: experimental alpha CLI.** [`ignoredebt==0.2.0a1`](https://pypi.org/project/ignoredebt/0.2.0a1/) is published on PyPI. Source, real Trivy fixtures, and Linux filesystem hardening are tested. The project has no container release or independently validated production workflow. Do not use a green result as proof that an image is safe.
 
 ## Why it exists
 
 An ignore rule may stop matching the web image while still matching a worker. IgnoreDebt checks a declared matrix of exported scans before identifying an unmatched rule for human review. Missing evidence blocks a complete result.
+
+## Install the experimental alpha
+
+Use Linux with Python 3.11 or 3.12. Keep the alpha in a dedicated environment:
+
+```sh
+python3.12 -m venv ~/.local/share/ignoredebt-venv
+~/.local/share/ignoredebt-venv/bin/python -m pip install 'ignoredebt==0.2.0a1'
+~/.local/share/ignoredebt-venv/bin/ignoredebt --help
+```
 
 ## Install from this checkout
 
@@ -215,7 +225,7 @@ Use one feature branch per change, based on `develop`. Merge the verified featur
 - [x] Enable GitHub private vulnerability reporting on the public repository.
 - [x] Confirm security advisory notifications are monitored and the private response path works (December 18 test; see [verification log](docs/VERIFICATION.md)).
 
-No PyPI, GHCR, Marketplace, or AUR publication is implied by source code or the existing local action/container definitions.
+The experimental PyPI alpha is public. GHCR, Marketplace, and AUR publication are still separate release work; the local action/container definitions do not imply their publication.
 
 ## Security and limitations
 
