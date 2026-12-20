@@ -25,7 +25,7 @@ The controlled Trivy 0.77.0 producer and two-image stored regression suite are i
 2. **Extend lifecycle review.** Calendar expiry, scoped ownership, reason/ticket annotations, overdue reviews, and unassigned-owner flags are implemented. Next validate due-soon reminders and renewal history with maintainers; keep expiry separate from matching. See [EXCEPTIONS.md](EXCEPTIONS.md).
 3. **Extend review-only patches.** Digest-bound removal suggestions and source/artifact verification are now implemented for supported block layouts. Next add paired ownership edits and wider YAML layout support with byte-preservation tests; never auto-apply. See [PATCHES.md](PATCHES.md).
 4. **Baseline comparison.** Show new review candidates since the previous complete run without hiding current unknowns or changed coverage.
-5. **SARIF output.** Add source-linked rule review findings for code scanning, with a schema validator and clear distinction between review debt and actual vulnerabilities.
+5. **SARIF output (delivered).** Source-linked rule review findings distinguish maintenance debt from vulnerabilities. Complete, incomplete, unsupported, and preflight-error outputs were checked against the SARIF 2.1.0 schema. See [SARIF.md](SARIF.md).
 6. **Reusable GitHub workflow.** Generate complete evidence in a trusted scan job and upload safe summaries. Keep candidate policy changes visible, and test shell-injection boundaries.
 7. **Evidence signing.** Integrate existing signing/verifying tools if users need authenticated provenance. Avoid implementing cryptography.
 8. **Additional scanner adapters.** Add Grype or another scanner only when users request it; reuse the verdict contract while keeping scanner-specific matching and coverage rules separate.

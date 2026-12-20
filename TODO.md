@@ -70,7 +70,7 @@ Recruit a Trivy project maintainer who did not implement IgnoreDebt. Have them e
 - [x] Byte-preserving block edits, stale-input verification, Git applicability tests, and ownership-orphan refusal.
 - [ ] Paired ignore/ownership edits and broader YAML layouts after preservation tests.
 - [ ] Compare complete review baselines with changed-coverage warnings.
-- [ ] SARIF output with source-linked findings and schema validation.
+- [x] SARIF output with source-linked findings and schema validation.
 - [ ] Authenticated evidence using existing signing tools.
 - [ ] Reusable trusted scan workflow, private-registry support with explicit credential design.
 - [ ] Another scanner adapter only after users request it.
