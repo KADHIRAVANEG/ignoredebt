@@ -21,6 +21,8 @@ flowchart TD
 
 ## Current preflight
 
+- The source tree now prepares `0.2.0a2` for PyPI and `0.2.0-alpha.2` for npm. These are **unpublished candidates** until an exact-commit signed run is independently verified and the registry uploads are completed. The committed AUR `PKGBUILD` and `.SRCINFO` deliberately remain on published `0.2.0a1-1`; only `PKGBUILD.in` has advanced to `0.2.0a2`. Generate the new AUR checksum from the verified, published `a2` source archive before replacing the live recipe.
+
 - The `v0.1.0` tag points to `28bd077fa37915777208d773af62e950cf9e8df0`, an older commit than current `main`. The experimental candidate is version `0.2.0a1` on PyPI/AUR and `0.2.0-alpha.1` on npm. Tag only the approved release commit; do not reuse or move the existing tag.
 - The latest independently verified alpha candidate in [VERIFICATION.md](VERIFICATION.md) is bound to `b9a82d2bca26abbefbd94948c35fd7d64a380617` (signed run `50237374024`). Its wheel and source archive are version `0.2.0a1`. It is not a signature for later commits or rebuilt bytes.
 - On December 19, 2026, PyPI published `ignoredebt==0.2.0a1` with wheel and source hashes matching the signed candidate. npm published `ignoredebt@0.2.0-alpha.1`; its public tarball matches the prepared package, and both `next` and `latest` currently point to the alpha. [AUR `ignoredebt`](https://aur.archlinux.org/packages/ignoredebt) published version `0.2.0a1-1`; its public `PKGBUILD` and `.SRCINFO` match the reviewed files.

@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "ignoredebt"
-version = "0.2.0a1"
+version = "0.2.0a2"
 description = "Review Trivy vulnerability ignore rules against a declared set of scan reports."
 readme = "README.md"
 license = "Apache-2.0"

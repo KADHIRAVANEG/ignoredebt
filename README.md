@@ -9,6 +9,8 @@ Review Trivy vulnerability exceptions against the scan coverage you actually hav
 
 **Status: experimental alpha CLI.** [`ignoredebt==0.2.0a1`](https://pypi.org/project/ignoredebt/0.2.0a1/) is published on PyPI. Source, real Trivy fixtures, and Linux filesystem hardening are tested. The project has no container release or independently validated production workflow. Do not use a green result as proof that an image is safe.
 
+The source tree is preparing `0.2.0a2`, including SARIF output. Until that candidate is signed and published, install the published `0.2.0a1` package for registry use; its CLI does not include SARIF.
+
 The same alpha is available as the [AUR `ignoredebt` recipe](https://aur.archlinux.org/packages/ignoredebt). The [npm `ignoredebt` launcher](https://www.npmjs.com/package/ignoredebt/v/0.2.0-alpha.1) requires a separate Python installation; npm alone does not install the CLI.
 
 ## Demo video
