@@ -1,7 +1,7 @@
 # Maintainer: KADHIRAVANEG <https://github.com/KADHIRAVANEG>
 # Render __SOURCE_SHA256__ from the verified release sdist before AUR submission.
 pkgname=ignoredebt
-pkgver=0.2.0a1
+pkgver=0.2.0a2
 pkgrel=1
 pkgdesc='Review Trivy vulnerability ignore rules against declared scan evidence'
 arch=('any')

@@ -50,6 +50,7 @@ Recruit a Trivy project maintainer who did not implement IgnoreDebt. Have them e
 - [x] Check PyPI name endpoint (404 on December 11, 2026) and build/checksum release candidates.
 - [x] Implement a manual signed-candidate workflow using the repository GitHub Actions identity, strict verification, and a separate unsigned rehearsal mode.
 - [x] Complete a real signed run and independent artifact/tamper verification for the `0.2.0a1` source commit `b9a82d2` ([evidence](docs/VERIFICATION.md)); repeat for any later release source commit.
+- [ ] Independently verify a signed `0.2.0a2` candidate from the exact promoted source commit before publication.
 
 ## P1: useful next improvements
 
