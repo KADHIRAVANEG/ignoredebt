@@ -94,6 +94,71 @@ def test_json_preflight_error() -> None:
     }
 
 
+def test_sarif_review_and_incomplete_evidence() -> None:
+    matched_code, matched_out = _run_fixture("still-matched", "sarif")
+    unmatched_code, unmatched_out = _run_fixture("unmatched", "sarif")
+    incomplete_code, incomplete_out = _run_fixture("incomplete", "sarif")
+    unsupported_code, unsupported_out = _run_fixture("unsupported", "sarif")
+    assert (matched_code, unmatched_code, incomplete_code, unsupported_code) == (0, 1, 2, 2)
+
+    matched = json.loads(matched_out)
+    unmatched = json.loads(unmatched_out)
+    incomplete = json.loads(incomplete_out)
+    unsupported = json.loads(unsupported_out)
+    assert matched["version"] == "2.1.0"
+    assert matched["runs"][0]["results"] == []
+    review = unmatched["runs"][0]["results"]
+    assert len(review) == 1
+    assert review[0]["ruleId"] == "ID001"
+    assert review[0]["properties"]["findingType"] == "review_debt"
+    assert review[0]["locations"][0]["physicalLocation"]["region"]["startLine"] > 0
+    for report in (incomplete, unsupported):
+        run = report["runs"][0]
+        assert run["properties"]["reviewCandidates"] == 0
+        assert run["invocations"][0]["executionSuccessful"] is False
+        assert all(item["ruleId"] != "ID001" for item in run["results"])
+        assert run["invocations"][0]["toolExecutionNotifications"]
+
+
+def test_sarif_preflight_error() -> None:
+    result = runner.invoke(
+        app, ["check", "--ignore", "missing", "--manifest", "missing", "--format", "sarif"]
+    )
+    assert result.exit_code == 2
+    run = json.loads(result.stdout)["runs"][0]
+    assert run["results"] == []
+    assert run["properties"]["errorCode"] == "invalid_ignore"
+    assert run["invocations"][0]["executionSuccessful"] is False
+
+
+def test_sarif_lifecycle_finding() -> None:
+    from datetime import UTC, datetime
+
+    from ignoredebt.models import (
+        EvaluationResult,
+        ExceptionReview,
+        IgnoreRule,
+        RuleDecision,
+        SourceLocation,
+        Verdict,
+    )
+    from ignoredebt.reports.sarif import render_sarif
+
+    decision = RuleDecision(
+        rule=IgnoreRule("CVE-1234", SourceLocation(".trivyignore.yaml", 3)),
+        verdict=Verdict.STILL_MATCHED,
+        exception=ExceptionReview("rule-key", "expired", "assigned", "overdue", flags=("expired",)),
+    )
+    report = EvaluationResult((decision,), evaluated_at=datetime.now(UTC).isoformat())
+    run = json.loads(render_sarif(report))["runs"][0]
+    assert run["results"][0]["ruleId"] == "ID002"
+    assert (
+        run["results"][0]["locations"][0]["physicalLocation"]["artifactLocation"]["uri"]
+        == ".trivyignore.yaml"
+    )
+    assert run["invocations"][0]["executionSuccessful"] is True
+
+
 def test_json_preflight_error_codes(tmp_path: Path) -> None:
     base = FIXTURES / "still-matched"
     invalid_manifest = tmp_path / "targets.yaml"
