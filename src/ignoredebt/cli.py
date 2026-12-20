@@ -21,7 +21,13 @@ from ignoredebt.matcher import evaluate_rules
 from ignoredebt.parsers.ignore_yaml import IgnoreParseError, parse_ignore_file
 from ignoredebt.parsers.manifest import ManifestError, parse_manifest
 from ignoredebt.parsers.trivy_json import TrivyReportError, parse_trivy_report
-from ignoredebt.reports import render_json, render_markdown, render_terminal
+from ignoredebt.reports import (
+    render_json,
+    render_markdown,
+    render_sarif,
+    render_sarif_error,
+    render_terminal,
+)
 
 app = typer.Typer(
     name="ignoredebt",
@@ -34,6 +40,7 @@ class OutputFormat(StrEnum):
     terminal = "terminal"
     json = "json"
     markdown = "markdown"
+    sarif = "sarif"
 
 
 @app.callback()
@@ -80,6 +87,8 @@ def check(
     except (IgnoreParseError, ManifestError, ValueError, OSError) as exc:
         if output_format == OutputFormat.json:
             typer.echo(json.dumps({"error_schema_version": 1, "code": error_code, "exit_code": 2}))
+        elif output_format == OutputFormat.sarif:
+            typer.echo(render_sarif_error(error_code))
         else:
             typer.echo(
                 "Error: invalid or unreadable input; check supported formats and paths.", err=True
@@ -90,6 +99,8 @@ def check(
         typer.echo(render_json(result))
     elif output_format == OutputFormat.markdown:
         typer.echo(render_markdown(result))
+    elif output_format == OutputFormat.sarif:
+        typer.echo(render_sarif(result))
     else:
         typer.echo(render_terminal(result))
 

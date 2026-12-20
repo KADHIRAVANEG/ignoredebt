@@ -72,7 +72,7 @@ Replace `still-matched` in both paths to explore the other cases:
 | `incomplete` | Required worker scan absent | 2 |
 | `unsupported` | Unsupported rule scope | 2 |
 
-Add `--format json` or `--format markdown`. JSON output schema version 2 includes the evaluation clock, source locations, per-rule reasons, coverage issues, exception lifecycle metadata, and the exit code. The inputs remain unchanged.
+Add `--format json`, `--format markdown`, or `--format sarif`. JSON output schema version 2 includes the evaluation clock, source locations, per-rule reasons, coverage issues, exception lifecycle metadata, and the exit code. SARIF 2.1.0 reports source-linked maintenance findings for code scanning; see [SARIF output](docs/SARIF.md). The inputs remain unchanged.
 
 ## Supported prototype contract
 
