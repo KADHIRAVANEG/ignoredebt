@@ -20,7 +20,7 @@ assert SPEC is not None and SPEC.loader is not None
 rc = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(rc)
 SHA = "a" * 40
-VERSION = "0.2.0a1"
+VERSION = "0.2.0a2"
 
 
 @pytest.fixture
