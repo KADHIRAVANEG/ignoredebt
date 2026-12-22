@@ -59,6 +59,11 @@ def test_incomplete_fixture() -> None:
     assert data["evaluation"] == "incomplete"
     assert data["review_candidates"] == 0
     assert data["decisions"][0]["verdict"] == "INCOMPLETE"
+    issues = data["targets"]["coverage_issues"]
+    assert any(
+        "worker-linux-amd64" in issue and "worker.json" in issue and "next:" in issue
+        for issue in issues
+    )
 
 
 def test_unsupported_fixture() -> None:
@@ -75,11 +80,19 @@ def test_terminal_and_markdown_formats() -> None:
     assert code_term == 0
     assert "DEMO-FINDING-A" in out_term
     assert "STILL_MATCHED" in out_term
+    assert "Coverage    2/2 targets verified" in out_term
+    assert "Action      No review candidates" in out_term
 
     code_md, out_md = _run_fixture("unmatched", fmt="markdown")
     assert code_md == 1
     assert "## IgnoreDebt Review" in out_md
     assert "UNMATCHED_IN_SCOPE" in out_md
+
+    code_incomplete, out_incomplete = _run_fixture("incomplete", fmt="terminal")
+    assert code_incomplete == 2
+    assert "Action      Blocked until coverage is complete" in out_incomplete
+    assert "Coverage to repair" in out_incomplete
+    assert "next: regenerate" in out_incomplete
 
 
 def test_json_preflight_error() -> None:
@@ -118,6 +131,10 @@ def test_sarif_review_and_incomplete_evidence() -> None:
         assert run["invocations"][0]["executionSuccessful"] is False
         assert all(item["ruleId"] != "ID001" for item in run["results"])
         assert run["invocations"][0]["toolExecutionNotifications"]
+    assert any(
+        "next:" in item["message"]["text"]
+        for item in incomplete["runs"][0]["invocations"][0]["toolExecutionNotifications"]
+    )
 
 
 def test_sarif_preflight_error() -> None:

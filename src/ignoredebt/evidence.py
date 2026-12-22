@@ -112,50 +112,92 @@ def validate_target_evidence(
     """Validate a target's evidence metadata and report file integrity."""
     issues: list[str] = []
     if not target.report.is_file():
-        issues.append(f"{target.name}: missing report file {target.report.name}")
+        issues.append(
+            f"{target.name}: missing report file {target.report.name}; "
+            "next: regenerate this target's scan bundle"
+        )
     if not target.metadata.is_file():
-        issues.append(f"{target.name}: missing metadata file {target.metadata.name}")
+        issues.append(
+            f"{target.name}: missing metadata file {target.metadata.name}; "
+            "next: regenerate this target's scan bundle"
+        )
     if issues:
         return issues
 
     try:
         ev = parse_evidence(target.metadata)
     except EvidenceError as exc:
-        return [f"{target.name}: {exc}"]
+        return [
+            f"{target.name}: invalid metadata file {target.metadata.name}: {exc}; "
+            "next: regenerate and review this target's evidence"
+        ]
 
     if ev.status != "success":
-        issues.append(f"{target.name}: producer status is not success")
+        issues.append(
+            f"{target.name}: producer status is not success in {target.metadata.name}; "
+            "next: rerun the failed scan"
+        )
     if ev.report_format != "json":
-        issues.append(f"{target.name}: unsupported report format")
+        issues.append(
+            f"{target.name}: unsupported report format in {target.metadata.name}; "
+            "next: produce an unfiltered Trivy JSON report"
+        )
     if ev.filtered_or_suppressed:
-        issues.append(f"{target.name}: report was filtered or suppressed")
+        issues.append(
+            f"{target.name}: report was filtered or suppressed in {target.metadata.name}; "
+            "next: rerun without filtering or suppression"
+        )
     if ev.image_digest != target.image_digest:
-        issues.append(f"{target.name}: image_digest mismatch between manifest and evidence")
+        issues.append(
+            f"{target.name}: image_digest mismatch between manifest and {target.metadata.name}; "
+            "next: compare image identities and rebuild the target bundle"
+        )
 
     try:
         report_bytes = read_bytes(target.report, 50 * 1024 * 1024)
     except InputError:
-        return [f"{target.name}: report is unreadable or exceeds size limit"]
+        return [
+            f"{target.name}: report {target.report.name} is unreadable or exceeds size limit; "
+            "next: regenerate a readable report within the supported size limit"
+        ]
     if ev.scanner_version == "trivy 0.77.0":
         from ignoredebt.scanner import ScanError, report_identity
 
         try:
             digests, platform = report_identity(target.report)
         except (ScanError, InputError, AttributeError, TypeError):
-            return [f"{target.name}: invalid report identity metadata"]
+            return [
+                f"{target.name}: invalid identity metadata in {target.report.name}; "
+                "next: regenerate this target's scan bundle"
+            ]
         if ev.image_digest not in digests:
-            issues.append(f"{target.name}: report image identity mismatch")
+            issues.append(
+                f"{target.name}: report image identity mismatch in {target.report.name}; "
+                "next: compare the pinned image digest and rerun the scan"
+            )
         if ev.platform != platform or target.platform != platform:
-            issues.append(f"{target.name}: report/evidence/manifest platform mismatch")
+            issues.append(
+                f"{target.name}: report/evidence/manifest platform mismatch for "
+                f"{target.report.name}; next: compare declared platforms and rerun this target"
+            )
     actual_digest = f"sha256:{hashlib.sha256(report_bytes).hexdigest()}"
     if ev.report_digest != actual_digest:
-        issues.append(f"{target.name}: report_digest does not match {target.report.name}")
+        issues.append(
+            f"{target.name}: report_digest does not match {target.report.name}; "
+            "next: restore the original report or regenerate the scan bundle"
+        )
 
     current = now if now is not None else datetime.now(UTC)
     if ev.completed_at > current + timedelta(minutes=5):
-        issues.append(f"{target.name}: scan timestamp is in the future")
+        issues.append(
+            f"{target.name}: scan timestamp is in the future in {target.metadata.name}; "
+            "next: check producer clock and rerun the scan"
+        )
     max_age = timedelta(hours=max_scan_age_hours)
     if current - ev.completed_at > max_age:
-        issues.append(f"{target.name}: scan is stale (older than {max_scan_age_hours}h)")
+        issues.append(
+            f"{target.name}: scan is stale (older than {max_scan_age_hours}h) in "
+            f"{target.metadata.name}; next: rerun the scan for this target"
+        )
 
     return issues

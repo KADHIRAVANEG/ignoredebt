@@ -1,7 +1,11 @@
-Rule            Verdict        Evidence
-DEMO-FINDING-A  STILL_MATCHED  worker-linux-amd64
+IgnoreDebt review
+Coverage    2/2 targets verified
+Evaluation  complete
+Action      No review candidates
+Queue       0 removal, 0 lifecycle
+Exit code   0
 
-Evaluation: complete
-Review candidates: 0
-Exception reviews: 0
-Exit code: 0
+Rules
+  DEMO-FINDING-A  STILL_MATCHED
+    Source    .trivyignore.yaml:2
+    Evidence  Matched in worker-linux-amd64
