@@ -43,7 +43,10 @@ def evaluate_coverage(
                 TargetCoverage(
                     target_name=target.name,
                     valid=False,
-                    issues=(f"{target.name}: {exc}",),
+                    issues=(
+                        f"{target.name}: invalid report {target.report.name}: {exc}; "
+                        "next: regenerate the Trivy JSON report and evidence",
+                    ),
                 )
             )
             continue
@@ -60,7 +63,11 @@ def evaluate_coverage(
             TargetCoverage(
                 target_name=result.target_name,
                 valid=False,
-                issues=result.issues + ("Inconsistent scanner/database contexts",),
+                issues=result.issues
+                + (
+                    f"{result.target_name}: inconsistent scanner/database contexts across "
+                    "targets; next: rescan all targets with the same Trivy version and database",
+                ),
             )
             for result in results
         ]

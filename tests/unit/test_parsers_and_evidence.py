@@ -59,12 +59,14 @@ def test_stale_scan_rejected(tmp_path: Path) -> None:
     target = _write_scan_and_evidence(tmp_path, completed_at="2026-12-04T00:00:00Z")
     issues = validate_target_evidence(target, max_scan_age_hours=24, now=_NOW)
     assert any("stale" in i for i in issues)
+    assert any("web.evidence.json" in i and "next: rerun" in i for i in issues)
 
 
 def test_report_digest_mismatch_rejected(tmp_path: Path) -> None:
     target = _write_scan_and_evidence(tmp_path, tamper_digest=True)
     issues = validate_target_evidence(target, max_scan_age_hours=24, now=_NOW)
     assert any("report_digest" in i for i in issues)
+    assert any("web.json" in i and "next: restore" in i for i in issues)
 
 
 def test_image_digest_mismatch_rejected(tmp_path: Path) -> None:
