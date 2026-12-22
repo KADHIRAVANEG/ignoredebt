@@ -6,6 +6,8 @@ Prioritized for correctness and repeat maintainer use. These are proposals, not 
 
 The controlled Trivy 0.77.0 producer and two-image stored regression suite are implemented. Later live runs also exercised Alpine arm64 and public Nginx amd64. See [the validation record](REAL_TRIVY.md) for exact artifacts and observed results. Stored producer settings are still unsigned claims; private registries and independent maintainer use remain unverified.
 
+The next development increment adds a target/file/next-action hint to incomplete coverage diagnostics in terminal, Markdown, JSON, and SARIF reports. It is not part of the signed `0.2.0a2` candidate; release it only in a later signed source version.
+
 ## Next: make the release trustworthy
 
 | Priority | Improvement | Why | Acceptance evidence |

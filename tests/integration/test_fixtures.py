@@ -59,6 +59,11 @@ def test_incomplete_fixture() -> None:
     assert data["evaluation"] == "incomplete"
     assert data["review_candidates"] == 0
     assert data["decisions"][0]["verdict"] == "INCOMPLETE"
+    issues = data["targets"]["coverage_issues"]
+    assert any(
+        "worker-linux-amd64" in issue and "worker.json" in issue and "next:" in issue
+        for issue in issues
+    )
 
 
 def test_unsupported_fixture() -> None:
@@ -118,6 +123,10 @@ def test_sarif_review_and_incomplete_evidence() -> None:
         assert run["invocations"][0]["executionSuccessful"] is False
         assert all(item["ruleId"] != "ID001" for item in run["results"])
         assert run["invocations"][0]["toolExecutionNotifications"]
+    assert any(
+        "next:" in item["message"]["text"]
+        for item in incomplete["runs"][0]["invocations"][0]["toolExecutionNotifications"]
+    )
 
 
 def test_sarif_preflight_error() -> None:
