@@ -15,7 +15,7 @@ The same alpha is available as the [AUR `ignoredebt` recipe](https://aur.archlin
 
 ## Demo video
 
-Click the preview to watch the real, captioned demonstration.
+Click the preview to watch a captioned walkthrough of actual CLI output from three synthetic fixtures: matched, unmatched, and incomplete coverage. The fixed `--now` clock makes this a reproducible demonstration, not a live scan.
 
 <p align="center">
   <a href="docs/media/ignoredebt-demo.mp4">

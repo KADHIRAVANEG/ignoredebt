@@ -80,11 +80,19 @@ def test_terminal_and_markdown_formats() -> None:
     assert code_term == 0
     assert "DEMO-FINDING-A" in out_term
     assert "STILL_MATCHED" in out_term
+    assert "Coverage    2/2 targets verified" in out_term
+    assert "Action      No review candidates" in out_term
 
     code_md, out_md = _run_fixture("unmatched", fmt="markdown")
     assert code_md == 1
     assert "## IgnoreDebt Review" in out_md
     assert "UNMATCHED_IN_SCOPE" in out_md
+
+    code_incomplete, out_incomplete = _run_fixture("incomplete", fmt="terminal")
+    assert code_incomplete == 2
+    assert "Action      Blocked until coverage is complete" in out_incomplete
+    assert "Coverage to repair" in out_incomplete
+    assert "next: regenerate" in out_incomplete
 
 
 def test_json_preflight_error() -> None:

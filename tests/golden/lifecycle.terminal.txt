@@ -1,9 +1,17 @@
-Rule            Verdict        Evidence
-DEMO-FINDING-A  STILL_MATCHED  worker-linux-amd64
+IgnoreDebt review
+Coverage    2/2 targets verified
+Evaluation  complete
+Action      Review required
+Queue       0 removal, 1 lifecycle
+Exit code   1
 
-Evaluation: complete
-Review candidates: 0
-Exception reviews: 1
-Exit code: 1
-Exception lifecycle:
-DEMO-FINDING-A (line 2): expiry=EXPIRED (2026-12-05); owner=demo-security-team (ASSIGNED); review_by=2026-12-04 (OVERDUE); flags=EXPIRED_EXCEPTION,OVERDUE_REVIEW
+Rules
+  DEMO-FINDING-A  STILL_MATCHED
+    Source    ignore.yaml:2
+    Evidence  Matched in worker-linux-amd64
+
+Lifecycle review
+  DEMO-FINDING-A  EXPIRED_EXCEPTION, OVERDUE_REVIEW
+    Expiry     2026-12-05 (EXPIRED)
+    Owner      demo-security-team (ASSIGNED)
+    Review by  2026-12-04 (OVERDUE)
