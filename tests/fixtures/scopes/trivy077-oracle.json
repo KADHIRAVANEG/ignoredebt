@@ -721,6 +721,57 @@
         "pkg_path": ""
       },
       "trivy_match": false
+    },
+    {
+      "name": "simple-class-positive",
+      "rule": {
+        "id": "CVE-TEST",
+        "paths": [
+          "app/file[ab].json"
+        ]
+      },
+      "finding": {
+        "vulnerability_id": "CVE-TEST",
+        "target_name": "web",
+        "pkg_purl": null,
+        "artifact_target": "app/filea.json",
+        "pkg_path": "other"
+      },
+      "trivy_match": true
+    },
+    {
+      "name": "simple-class-negative",
+      "rule": {
+        "id": "CVE-TEST",
+        "paths": [
+          "app/file[ab].json"
+        ]
+      },
+      "finding": {
+        "vulnerability_id": "CVE-TEST",
+        "target_name": "web",
+        "pkg_purl": null,
+        "artifact_target": "app/filec.json",
+        "pkg_path": "other"
+      },
+      "trivy_match": false
+    },
+    {
+      "name": "simple-class-not-literal",
+      "rule": {
+        "id": "CVE-TEST",
+        "paths": [
+          "app/file[ab].json"
+        ]
+      },
+      "finding": {
+        "vulnerability_id": "CVE-TEST",
+        "target_name": "web",
+        "pkg_purl": null,
+        "artifact_target": "app/file[ab].json",
+        "pkg_path": "other"
+      },
+      "trivy_match": false
     }
   ]
 }

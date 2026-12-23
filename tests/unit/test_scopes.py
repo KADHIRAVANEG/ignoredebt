@@ -44,7 +44,10 @@ def test_matches_actual_trivy_convert_decisions(tmp_path: Path, case: dict) -> N
         ("purls", ["pkg:unknown/foo"]),
         ("paths", "foo/*"),
         ("paths", [123]),
-        ("paths", ["foo/[ab]"]),
+        ("paths", ["foo/[a-c]"]),
+        ("paths", ["foo/[!a]"]),
+        ("paths", ["foo/[ab"]),
+        ("paths", ["foo/[a\\b]"]),
         ("paths", ["foo/{a,b}"]),
         ("paths", ["foo/**bar"]),
         ("paths", ["foo\\bar"]),
@@ -146,6 +149,25 @@ def test_malformed_scope_metadata_rejects_report(tmp_path: Path, field: str, val
     path.write_text(json.dumps({"SchemaVersion": 2, "Results": [row]}))
     with pytest.raises(TrivyReportError):
         parse_trivy_report(path, "web")
+
+
+def test_simple_class_with_unresolved_finding_path_remains_incomplete() -> None:
+    rule = IgnoreRule("DEMO", SourceLocation("ignore.yaml", 2), paths=("app/file[ab].json",))
+    result = evaluate_rules(
+        [rule],
+        [
+            TargetCoverage(
+                "web", True, findings=(Finding("DEMO", "web", artifact_target="x" * 4097),)
+            )
+        ],
+    )
+    assert result.decisions[0].verdict == Verdict.INCOMPLETE
+    assert result.exit_code == 2 and result.review_candidates == 0
+
+
+def test_class_does_not_widen_to_another_segment() -> None:
+    assert path_matches("app/file[ab].json", "app/fileb.json")
+    assert not path_matches("app/file[ab].json", "app/sub/filea.json")
 
 
 def test_supported_glob_has_bounded_nonrecursive_evaluation() -> None:
