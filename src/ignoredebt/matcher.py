@@ -60,6 +60,7 @@ def evaluate_rules(
     coverage_complete = bool(coverages) and not all_issues
     decisions: list[RuleDecision] = []
     unsupported_count = 0
+    report_files = {cov.target_name: cov.report_file for cov in coverages}
 
     for rule in rules:
         if not rule.is_supported:
@@ -74,13 +75,13 @@ def evaluate_rules(
             continue
 
         matched: list[str] = []
-        unresolved = False
+        unresolved_targets: set[str] = set()
         for finding in all_findings:
             try:
                 if _rule_matches_finding(rule, finding):
                     matched.append(finding.target_name)
             except ScopeError:
-                unresolved = True
+                unresolved_targets.add(finding.target_name)
         matched_targets = tuple(dict.fromkeys(matched))
 
         if matched_targets:
@@ -91,13 +92,18 @@ def evaluate_rules(
                     matched_targets=matched_targets,
                 )
             )
-        elif not coverage_complete or unresolved:
+        elif not coverage_complete or unresolved_targets:
+            unresolved_reasons = tuple(
+                f"{name}: unresolved PURL/path metadata in "
+                f"{report_files.get(name) or 'declared report'}; "
+                "next: review scope fields and regenerate this target's scan bundle"
+                for name in sorted(unresolved_targets)
+            )
             decisions.append(
                 RuleDecision(
                     rule=rule,
                     verdict=Verdict.INCOMPLETE,
-                    reasons=tuple(all_issues)
-                    + (("Unresolved finding scope metadata",) if unresolved else ()),
+                    reasons=tuple(all_issues) + unresolved_reasons,
                 )
             )
         else:

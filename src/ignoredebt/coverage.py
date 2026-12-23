@@ -56,6 +56,7 @@ def evaluate_coverage(
                 target_name=target.name,
                 valid=True,
                 findings=tuple(findings),
+                report_file=target.report.name,
             )
         )
     if len(contexts) > 1:
