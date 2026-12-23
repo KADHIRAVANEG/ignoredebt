@@ -41,6 +41,8 @@ def test_matches_actual_trivy_convert_decisions(tmp_path: Path, case: dict) -> N
         ("purls", ["pkg:npm/ foo"]),
         ("purls", ["pkg:npm/foo?arch=a&arch=b"]),
         ("purls", ["pkg:npm/foo%zz"]),
+        ("purls", ["pkg:npm/foo?arch=%FF"]),
+        ("purls", ["pkg:npm/foo?os=linux&arch=%C3#src"]),
         ("purls", ["pkg:unknown/foo"]),
         ("paths", "foo/*"),
         ("paths", [123]),
@@ -59,6 +61,10 @@ def test_invalid_or_unsupported_rules_never_produce_candidates(
     result = evaluate_rules(parse_ignore_file(path), [TargetCoverage("web", True)])
     assert result.decisions[0].verdict == Verdict.UNSUPPORTED
     assert result.exit_code == 2 and result.review_candidates == 0
+
+
+def test_qualifier_preserves_valid_utf8_and_literal_plus() -> None:
+    assert parse_purl("pkg:npm/foo?label=caf%C3%A9+%25FF").qualifiers == (("label", "café+%FF"),)
 
 
 def test_duplicates_keep_independent_combined_scopes(tmp_path: Path) -> None:
@@ -96,7 +102,7 @@ def test_duplicates_keep_independent_combined_scopes(tmp_path: Path) -> None:
     ]
 
 
-@pytest.mark.parametrize("purl", ["not-a-purl", "", "pkg:unknown/foo"])
+@pytest.mark.parametrize("purl", ["not-a-purl", "", "pkg:unknown/foo", "pkg:npm/other?arch=%FF"])
 def test_unresolved_finding_purl_cannot_create_removal_candidate(purl: str) -> None:
     rule = IgnoreRule("DEMO", SourceLocation("ignore.yaml", 2), purls=("pkg:npm/foo",))
     result = evaluate_rules(
