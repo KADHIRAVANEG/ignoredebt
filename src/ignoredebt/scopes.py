@@ -42,6 +42,9 @@ def parse_purl(value: str) -> PurlIdentity:
     if len(keys) != len(set(keys)):
         raise ScopeError("Duplicate PURL qualifiers")
     try:
+        # packageurl decodes qualifier bytes with replacement even without normalization.
+        # Validate first so malformed UTF-8 cannot become a definite mismatch.
+        unquote(query, errors="strict")
         raw = PackageURL.from_string(
             "pkg:" + value[4:] if value[:4].lower() == "pkg:" else value, normalize_purl=False
         )

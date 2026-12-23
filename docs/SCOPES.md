@@ -26,7 +26,7 @@ Supported package types: `apk`, `deb`, `rpm`, `npm`, `pypi`, `maven`, `golang`, 
 - An omitted subpath accepts any subpath; a supplied subpath must match exactly.
 - Percent-encoded components are decoded. A plus is a literal plus, not a space.
 - Follow Trivy's casing rules: for example, APK names/namespaces are lowercased; PyPI underscores become hyphens and names become lowercase. PyPI dots are not silently converted to hyphens by this compatibility profile. Maven names are case-sensitive.
-- Unsupported types, malformed encoding, duplicate qualifiers, raw whitespace, invalid subpaths, oversized strings, and malformed scope lists remain unsupported/unresolved.
+- Unsupported types, malformed encoding (including invalid UTF-8 in qualifier values), duplicate qualifiers, raw whitespace, invalid subpaths, oversized strings, and malformed scope lists remain unsupported/unresolved.
 
 The packageurl-python parser is used with its automatic ecosystem normalization disabled. IgnoreDebt applies the selected Trivy/packageurl-go normalization itself to avoid accidentally changing matching semantics.
 
