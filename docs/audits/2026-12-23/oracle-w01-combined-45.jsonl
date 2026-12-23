@@ -1,0 +1,91 @@
+{"event": "header", "fixture_sha256": "9ef1ccbb5afedb9d4e0d7a7d905d1e43d7cad19113d416ae58ff9dcd15e560fe", "timeout_seconds": 40, "trivy_sha256": "ced1c210b96d6c27142c6d08b2abcd5a818cc3248c9d98deb23e8f93ed39ac37", "trivy_version": "Version: 0.77.0"}
+{"case": "id-only", "event": "start"}
+{"case": "id-only", "elapsed_seconds": 0.128, "event": "result", "expected_match": true, "observed_match": true, "reason": "", "status": "pass"}
+{"case": "empty-lists", "event": "start"}
+{"case": "empty-lists", "elapsed_seconds": 0.125, "event": "result", "expected_match": true, "observed_match": true, "reason": "", "status": "pass"}
+{"case": "null-lists", "event": "start"}
+{"case": "null-lists", "elapsed_seconds": 0.187, "event": "result", "expected_match": true, "observed_match": true, "reason": "", "status": "pass"}
+{"case": "versionless", "event": "start"}
+{"case": "versionless", "elapsed_seconds": 0.216, "event": "result", "expected_match": true, "observed_match": true, "reason": "", "status": "pass"}
+{"case": "exact-version", "event": "start"}
+{"case": "exact-version", "elapsed_seconds": 0.128, "event": "result", "expected_match": true, "observed_match": true, "reason": "", "status": "pass"}
+{"case": "wrong-version", "event": "start"}
+{"case": "wrong-version", "elapsed_seconds": 0.133, "event": "result", "expected_match": false, "observed_match": false, "reason": "", "status": "pass"}
+{"case": "wrong-name", "event": "start"}
+{"case": "wrong-name", "elapsed_seconds": 0.149, "event": "result", "expected_match": false, "observed_match": false, "reason": "", "status": "pass"}
+{"case": "wrong-type", "event": "start"}
+{"case": "wrong-type", "elapsed_seconds": 0.117, "event": "result", "expected_match": false, "observed_match": false, "reason": "", "status": "pass"}
+{"case": "wrong-namespace", "event": "start"}
+{"case": "wrong-namespace", "elapsed_seconds": 0.123, "event": "result", "expected_match": false, "observed_match": false, "reason": "", "status": "pass"}
+{"case": "qualifier-subset", "event": "start"}
+{"case": "qualifier-subset", "elapsed_seconds": 0.133, "event": "result", "expected_match": true, "observed_match": true, "reason": "", "status": "pass"}
+{"case": "extra-constraint", "event": "start"}
+{"case": "extra-constraint", "elapsed_seconds": 0.153, "event": "result", "expected_match": false, "observed_match": false, "reason": "", "status": "pass"}
+{"case": "wrong-qualifier", "event": "start"}
+{"case": "wrong-qualifier", "elapsed_seconds": 0.129, "event": "result", "expected_match": false, "observed_match": false, "reason": "", "status": "pass"}
+{"case": "qualifier-order", "event": "start"}
+{"case": "qualifier-order", "elapsed_seconds": 0.115, "event": "result", "expected_match": true, "observed_match": true, "reason": "", "status": "pass"}
+{"case": "purl-alternatives", "event": "start"}
+{"case": "purl-alternatives", "elapsed_seconds": 0.099, "event": "result", "expected_match": true, "observed_match": true, "reason": "", "status": "pass"}
+{"case": "nil-purl-matches", "event": "start"}
+{"case": "nil-purl-matches", "elapsed_seconds": 0.088, "event": "result", "expected_match": true, "observed_match": true, "reason": "", "status": "pass"}
+{"case": "encoded-namespace", "event": "start"}
+{"case": "encoded-namespace", "elapsed_seconds": 0.106, "event": "result", "expected_match": true, "observed_match": true, "reason": "", "status": "pass"}
+{"case": "pypi-underscore-case", "event": "start"}
+{"case": "pypi-underscore-case", "elapsed_seconds": 0.159, "event": "result", "expected_match": true, "observed_match": true, "reason": "", "status": "pass"}
+{"case": "pypi-dot-distinct", "event": "start"}
+{"case": "pypi-dot-distinct", "elapsed_seconds": 0.106, "event": "result", "expected_match": false, "observed_match": false, "reason": "", "status": "pass"}
+{"case": "apk-lowercase", "event": "start"}
+{"case": "apk-lowercase", "elapsed_seconds": 0.183, "event": "result", "expected_match": true, "observed_match": true, "reason": "", "status": "pass"}
+{"case": "maven-case-sensitive", "event": "start"}
+{"case": "maven-case-sensitive", "elapsed_seconds": 0.134, "event": "result", "expected_match": false, "observed_match": false, "reason": "", "status": "pass"}
+{"case": "version-plus-literal", "event": "start"}
+{"case": "version-plus-literal", "elapsed_seconds": 0.115, "event": "result", "expected_match": true, "observed_match": true, "reason": "", "status": "pass"}
+{"case": "subpath", "event": "start"}
+{"case": "subpath", "elapsed_seconds": 0.126, "event": "result", "expected_match": true, "observed_match": true, "reason": "", "status": "pass"}
+{"case": "wrong-subpath", "event": "start"}
+{"case": "wrong-subpath", "elapsed_seconds": 0.123, "event": "result", "expected_match": false, "observed_match": false, "reason": "", "status": "pass"}
+{"case": "target-path", "event": "start"}
+{"case": "target-path", "elapsed_seconds": 0.222, "event": "result", "expected_match": true, "observed_match": true, "reason": "", "status": "pass"}
+{"case": "package-path", "event": "start"}
+{"case": "package-path", "elapsed_seconds": 0.165, "event": "result", "expected_match": true, "observed_match": true, "reason": "", "status": "pass"}
+{"case": "star-segment", "event": "start"}
+{"case": "star-segment", "elapsed_seconds": 0.187, "event": "result", "expected_match": true, "observed_match": true, "reason": "", "status": "pass"}
+{"case": "star-no-cross", "event": "start"}
+{"case": "star-no-cross", "elapsed_seconds": 0.244, "event": "result", "expected_match": false, "observed_match": false, "reason": "", "status": "pass"}
+{"case": "recursive", "event": "start"}
+{"case": "recursive", "elapsed_seconds": 0.191, "event": "result", "expected_match": true, "observed_match": true, "reason": "", "status": "pass"}
+{"case": "recursive-middle", "event": "start"}
+{"case": "recursive-middle", "elapsed_seconds": 0.205, "event": "result", "expected_match": true, "observed_match": true, "reason": "", "status": "pass"}
+{"case": "question", "event": "start"}
+{"case": "question", "elapsed_seconds": 0.149, "event": "result", "expected_match": true, "observed_match": true, "reason": "", "status": "pass"}
+{"case": "case-sensitive", "event": "start"}
+{"case": "case-sensitive", "elapsed_seconds": 0.158, "event": "result", "expected_match": false, "observed_match": false, "reason": "", "status": "pass"}
+{"case": "alternatives", "event": "start"}
+{"case": "alternatives", "elapsed_seconds": 0.117, "event": "result", "expected_match": true, "observed_match": true, "reason": "", "status": "pass"}
+{"case": "no-match", "event": "start"}
+{"case": "no-match", "elapsed_seconds": 0.161, "event": "result", "expected_match": false, "observed_match": false, "reason": "", "status": "pass"}
+{"case": "recursive-zero", "event": "start"}
+{"case": "recursive-zero", "elapsed_seconds": 0.179, "event": "result", "expected_match": true, "observed_match": true, "reason": "", "status": "pass"}
+{"case": "trailing-recursive-zero", "event": "start"}
+{"case": "trailing-recursive-zero", "elapsed_seconds": 0.163, "event": "result", "expected_match": true, "observed_match": true, "reason": "", "status": "pass"}
+{"case": "hidden-path", "event": "start"}
+{"case": "hidden-path", "elapsed_seconds": 0.171, "event": "result", "expected_match": true, "observed_match": true, "reason": "", "status": "pass"}
+{"case": "no-normalization", "event": "start"}
+{"case": "no-normalization", "elapsed_seconds": 0.195, "event": "result", "expected_match": false, "observed_match": false, "reason": "", "status": "pass"}
+{"case": "combined-pass", "event": "start"}
+{"case": "combined-pass", "elapsed_seconds": 0.146, "event": "result", "expected_match": true, "observed_match": true, "reason": "", "status": "pass"}
+{"case": "combined-path-fail", "event": "start"}
+{"case": "combined-path-fail", "elapsed_seconds": 0.182, "event": "result", "expected_match": false, "observed_match": false, "reason": "", "status": "pass"}
+{"case": "combined-purl-fail", "event": "start"}
+{"case": "combined-purl-fail", "elapsed_seconds": 0.173, "event": "result", "expected_match": false, "observed_match": false, "reason": "", "status": "pass"}
+{"case": "empty-path", "event": "start"}
+{"case": "empty-path", "elapsed_seconds": 0.199, "event": "result", "expected_match": true, "observed_match": true, "reason": "", "status": "pass"}
+{"case": "slash-sensitive", "event": "start"}
+{"case": "slash-sensitive", "elapsed_seconds": 0.266, "event": "result", "expected_match": false, "observed_match": false, "reason": "", "status": "pass"}
+{"case": "simple-class-positive", "event": "start"}
+{"case": "simple-class-positive", "elapsed_seconds": 0.189, "event": "result", "expected_match": true, "observed_match": true, "reason": "", "status": "pass"}
+{"case": "simple-class-negative", "event": "start"}
+{"case": "simple-class-negative", "elapsed_seconds": 0.4, "event": "result", "expected_match": false, "observed_match": false, "reason": "", "status": "pass"}
+{"case": "simple-class-not-literal", "event": "start"}
+{"case": "simple-class-not-literal", "elapsed_seconds": 0.288, "event": "result", "expected_match": false, "observed_match": false, "reason": "", "status": "pass"}
