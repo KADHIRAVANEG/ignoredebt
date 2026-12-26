@@ -44,12 +44,13 @@ Supported patterns:
 | `*` | Zero or more characters within one slash-separated segment |
 | `?` | One character within one segment |
 | `**` as a whole segment | Zero or more segments, including nested paths |
+| `[ab]` | One ASCII letter or digit from a simple class of 2–8 characters |
 
-Examples: `app/*.json`, `**/package.json`, `lib/**/component.jar`, `app/**`.
+Examples: `app/*.json`, `**/package.json`, `lib/**/component.jar`, `app/**`, `app/file[ab].json`.
 
 No path normalization, basename fallback, case folding, or host filesystem access occurs. Leading slashes and `./` remain significant. Dot-prefixed paths are not automatically excluded. Trivy uses empty strings for absent paths; an empty literal or recursive pattern can therefore match an absent path. The oracle corpus covers that behavior.
 
-Character classes (`[ab]`), brace alternatives (`{a,b}`), backslash escapes, and partial-segment double stars (`foo**bar`) are deliberately unsupported. They are not interpreted as literals or approximated with Python `fnmatch`.
+Character-class ranges or negation (`[a-c]`, `[!a]`), brace alternatives (`{a,b}`), backslash escapes, and partial-segment double stars (`foo**bar`) are deliberately unsupported. They are not interpreted as literals or approximated with Python `fnmatch`.
 
 Limits: up to 64 selectors per field, 1,024 characters and 64 segments per path pattern; 4,096 characters and 256 segments per target path; 4,096 characters per PURL. Evaluation uses bounded iterative dynamic programming and bounded caches rather than recursive wildcard backtracking.
 
@@ -63,7 +64,7 @@ Expiry now supports the strict calendar-date profile described in [EXCEPTIONS.md
 
 ## Verification and reproduction
 
-The fixture `tests/fixtures/scopes/trivy077-oracle.json` contains **42 synthetic input cases with outcomes actually observed from the Trivy 0.77.0 binary**. It covers versionless/exact/mismatched PURLs, namespaces, qualifiers, encoding, subpaths, missing PURLs, path sources, recursive globs, slash/case behavior, and combined constraints. Normal pytest runs compare IgnoreDebt against those captured outcomes without requiring Trivy.
+The fixture `tests/fixtures/scopes/trivy077-oracle.json` contains **45 synthetic input cases with outcomes actually observed from the Trivy 0.77.0 binary**. It covers versionless/exact/mismatched PURLs, namespaces, qualifiers, encoding, subpaths, missing PURLs, path sources, recursive globs, slash/case behavior, simple bracket classes, and combined constraints. Normal pytest runs compare IgnoreDebt against those captured outcomes without requiring Trivy.
 
 To independently rerun Trivy's filtering over that corpus:
 

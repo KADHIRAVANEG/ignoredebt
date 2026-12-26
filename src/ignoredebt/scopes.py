@@ -85,27 +85,52 @@ def purl_matches(pattern: str, target: str | None) -> bool:
     )
 
 
+def _path_tokens(segment: str) -> list[tuple[str, str]]:
+    """Tokenize the supported single-segment glob subset."""
+    tokens: list[tuple[str, str]] = []
+    index = 0
+    while index < len(segment):
+        char = segment[index]
+        if char == "[":
+            close = segment.find("]", index + 1)
+            if close < 0:
+                raise ScopeError("Unsupported path character class")
+            members = segment[index + 1 : close]
+            if not 2 <= len(members) <= 8 or not members.isascii() or not members.isalnum():
+                raise ScopeError("Unsupported path character class")
+            tokens.append(("class", members))
+            index = close + 1
+        else:
+            if char in "]{}\\":  # Other dialects remain unsupported.
+                raise ScopeError("Unsupported path glob syntax")
+            tokens.append(("glob" if char in "*?" else "literal", char))
+            index += 1
+    return tokens
+
+
 def validate_path_pattern(pattern: str) -> None:
-    """Support literals, *, ?, and whole-segment **; refuse other dialects."""
+    """Support literals, *, ?, whole-segment **, and simple ASCII classes."""
     if (
         len(pattern) > 1024
         or len(pattern.split("/")) > 64
-        or any(c in pattern for c in "[]{}\\")
         or any(not c.isprintable() for c in pattern)
         or any("**" in segment and segment != "**" for segment in pattern.split("/"))
     ):
         raise ScopeError("Unsupported path glob syntax or size")
+    for segment in pattern.split("/"):
+        _path_tokens(segment)
 
 
 def _segment_matches(pattern: str, target: str) -> bool:
     previous = [True] + [False] * len(target)
-    for token in pattern:
+    for kind, token in _path_tokens(pattern):
         current = [previous[0] and token == "*"] + [False] * len(target)
         for index, char in enumerate(target, 1):
             current[index] = (
                 (previous[index] or current[index - 1])
                 if token == "*"
-                else previous[index - 1] and (token == "?" or token == char)
+                else previous[index - 1]
+                and (char in token if kind == "class" else token == "?" or token == char)
             )
         previous = current
     return previous[-1]
