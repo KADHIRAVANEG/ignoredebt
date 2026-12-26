@@ -97,6 +97,7 @@ class TargetCoverage:
     valid: bool
     issues: tuple[str, ...] = ()
     findings: tuple[Finding, ...] = ()
+    report_file: str | None = None
 
 
 @dataclass(frozen=True)

@@ -5,6 +5,6 @@
 - **Exception reviews:** `0`
 - **Targets:** `2/2` valid
 
-| Rule | Verdict | Evidence |
-|---|---|---|
-| `DEMO-FINDING-A` | `STILL_MATCHED` | worker-linux-amd64 |
+| Rule | Source | Verdict | Evidence |
+|---|---|---|---|
+| `DEMO-FINDING-A` | `.trivyignore.yaml:2` | `STILL_MATCHED` | worker-linux-amd64 |
