@@ -1,0 +1,16 @@
+[
+  {"name":"unchanged_matched","before":"STILL_MATCHED","after":"STILL_MATCHED","change":"unchanged_still_matched"},
+  {"name":"unchanged_unmatched","before":"UNMATCHED_IN_SCOPE","after":"UNMATCHED_IN_SCOPE","change":"unchanged_unmatched_review_signal"},
+  {"name":"new_review_signal","before":"STILL_MATCHED","after":"UNMATCHED_IN_SCOPE","change":"new_unmatched_review_signal"},
+  {"name":"resolved_review_signal","before":"UNMATCHED_IN_SCOPE","after":"STILL_MATCHED","change":"resolved_review_signal"},
+  {"name":"added_matched_rule","before":null,"after":"STILL_MATCHED","change":"added_still_matched"},
+  {"name":"removed_rule","before":"UNMATCHED_IN_SCOPE","after":null,"change":"rule_removed_from_current"},
+  {"name":"incomplete_baseline","before":"INCOMPLETE","after":"STILL_MATCHED","issues":["baseline:incomplete"]},
+  {"name":"incomplete_current","before":"STILL_MATCHED","after":"INCOMPLETE","issues":["current:incomplete"]},
+  {"name":"changed_platform","before":"STILL_MATCHED","after":"STILL_MATCHED","current_basis":{"platform":"linux/arm64"},"issues":["web:platform_changed"]},
+  {"name":"changed_image","before":"STILL_MATCHED","after":"STILL_MATCHED","current_basis":{"image_digest":"sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"},"issues":["web:image_digest_changed"]},
+  {"name":"changed_scanner","before":"STILL_MATCHED","after":"STILL_MATCHED","current_basis":{"scanner_version":"trivy 0.78.0"},"issues":["web:scanner_version_changed"]},
+  {"name":"changed_database","before":"STILL_MATCHED","after":"STILL_MATCHED","current_basis":{"db_digest":"sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"},"issues":["web:db_digest_changed"]},
+  {"name":"changed_policy","before":"STILL_MATCHED","after":"STILL_MATCHED","current_age":48,"issues":["policy_changed"]},
+  {"name":"changed_target_set","before":"STILL_MATCHED","after":"STILL_MATCHED","current_target_name":"worker","issues":["target_set_changed"]}
+]
