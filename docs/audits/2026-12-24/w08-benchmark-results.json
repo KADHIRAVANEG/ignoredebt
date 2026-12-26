@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "source_commit": "ac73daf9eb437a197dd561b7643e14ebd5c4a6cb",
+  "seed": 48174,
+  "repeats": 3,
+  "timeout_seconds": 30,
+  "python": "3.12.16",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "cpu_count_reported": 9,
+  "cases": [
+    {
+      "name": "small",
+      "rules": 100,
+      "findings": 300,
+      "matched_rules": 25,
+      "expected_candidates": 75,
+      "rule_bytes": 8621,
+      "report_bytes": 43228,
+      "runs": [
+        {
+          "elapsed_seconds": 1.5288,
+          "peak_kib": 30980,
+          "exit_code": 1,
+          "review_candidates": 75,
+          "evaluation": "complete"
+        },
+        {
+          "elapsed_seconds": 0.9462,
+          "peak_kib": 30976,
+          "exit_code": 1,
+          "review_candidates": 75,
+          "evaluation": "complete"
+        },
+        {
+          "elapsed_seconds": 0.8133,
+          "peak_kib": 30980,
+          "exit_code": 1,
+          "review_candidates": 75,
+          "evaluation": "complete"
+        }
+      ],
+      "median_seconds": 0.9462,
+      "max_peak_kib": 30980
+    },
+    {
+      "name": "medium",
+      "rules": 300,
+      "findings": 1500,
+      "matched_rules": 75,
+      "expected_candidates": 225,
+      "rule_bytes": 25821,
+      "report_bytes": 214828,
+      "runs": [
+        {
+          "elapsed_seconds": 1.1228,
+          "peak_kib": 32896,
+          "exit_code": 1,
+          "review_candidates": 225,
+          "evaluation": "complete"
+        },
+        {
+          "elapsed_seconds": 1.2465,
+          "peak_kib": 32900,
+          "exit_code": 1,
+          "review_candidates": 225,
+          "evaluation": "complete"
+        },
+        {
+          "elapsed_seconds": 1.0996,
+          "peak_kib": 32900,
+          "exit_code": 1,
+          "review_candidates": 225,
+          "evaluation": "complete"
+        }
+      ],
+      "median_seconds": 1.1228,
+      "max_peak_kib": 32900
+    },
+    {
+      "name": "large",
+      "rules": 600,
+      "findings": 3000,
+      "matched_rules": 150,
+      "expected_candidates": 450,
+      "rule_bytes": 51621,
+      "report_bytes": 429328,
+      "runs": [
+        {
+          "elapsed_seconds": 1.5776,
+          "peak_kib": 34944,
+          "exit_code": 1,
+          "review_candidates": 450,
+          "evaluation": "complete"
+        },
+        {
+          "elapsed_seconds": 1.7156,
+          "peak_kib": 34944,
+          "exit_code": 1,
+          "review_candidates": 450,
+          "evaluation": "complete"
+        },
+        {
+          "elapsed_seconds": 1.3417,
+          "peak_kib": 35036,
+          "exit_code": 1,
+          "review_candidates": 450,
+          "evaluation": "complete"
+        }
+      ],
+      "median_seconds": 1.5776,
+      "max_peak_kib": 35036
+    }
+  ],
+  "large_missing_evidence": {
+    "elapsed_seconds": 1.0953,
+    "peak_kib": 34628,
+    "exit_code": 2,
+    "review_candidates": 0,
+    "evaluation": "incomplete"
+  }
+}
