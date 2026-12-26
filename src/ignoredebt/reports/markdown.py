@@ -21,8 +21,8 @@ def render_markdown(result: EvaluationResult) -> str:
         f"- **Exception reviews:** `{result.exception_reviews}`",
         f"- **Targets:** `{result.valid_target_count}/{result.target_count}` valid",
         "",
-        "| Rule | Verdict | Evidence |",
-        "|---|---|---|",
+        "| Rule | Source | Verdict | Evidence |",
+        "|---|---|---|---|",
     ]
     for d in result.decisions:
         ev = (
@@ -30,7 +30,11 @@ def render_markdown(result: EvaluationResult) -> str:
             if d.verdict == Verdict.STILL_MATCHED
             else "; ".join(d.reasons) or "-"
         )
-        lines.append(f"| `{_escape_md(d.rule.id)}` | `{d.verdict.value}` | {_escape_md(ev)} |")
+        source = f"{d.rule.location.file}:{d.rule.location.line}"
+        lines.append(
+            f"| `{_escape_md(d.rule.id)}` | `{_escape_md(source)}` | "
+            f"`{d.verdict.value}` | {_escape_md(ev)} |"
+        )
     lifecycle = [
         d
         for d in result.decisions
