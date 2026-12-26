@@ -127,6 +127,8 @@ ignoredebt build-manifest --output targets.yaml --expect web=linux/amd64 --expec
 
 For a release matrix that records immutable image digests, use `--expect web=linux/amd64@sha256:<64-hex-digest>` to bind the expected image as well. The builder reads each directory’s single-target `targets.yaml`, checks its platform and any expected digest, and keeps the shortest freshness window. A missing bundle manifest, duplicate name, platform conflict, or digest mismatch exits 2. The expected list must come from the release configuration; the builder cannot discover an omitted target. Run `check` on the resulting manifest to validate the report and evidence files.
 
+For a local consumer CI example using already prepared synthetic bundles, an explicit expected matrix, and fail-closed exit handling, see [prepared evidence review](examples/prepared-ci/README.md).
+
 ## Scan a real public image
 
 The `scan` producer supports **Trivy 0.77.0**, an immutable public image reference, and `linux/amd64` or `linux/arm64`. The local database must be provisioned first. This inspects image files; it never starts the image.
